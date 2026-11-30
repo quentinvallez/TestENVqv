@@ -10,6 +10,7 @@ import { useT } from "@/lib/i18n/client";
 import { LanguagePicker } from "./language-picker";
 import { navItemActive, navSections } from "./nav";
 import { openCommandMenu } from "./command-menu";
+import { UnbirdMark } from "./unbird-logo";
 
 export function Sidebar({ agencyName, userName, myAgentId }: { agencyName: string; userName: string; myAgentId: string | null }) {
   const pathname = usePathname();
@@ -23,9 +24,7 @@ export function Sidebar({ agencyName, userName, myAgentId }: { agencyName: strin
   return (
     <aside className="hidden w-[232px] shrink-0 flex-col gap-4 px-3 py-4 md:flex">
       <div className="flex items-center gap-2 px-2">
-        <span className="flex size-6 items-center justify-center rounded-md bg-primary text-[12px] font-semibold text-primary-fg">
-          {agencyName.slice(0, 1).toUpperCase()}
-        </span>
+        <UnbirdMark className="h-[18px] text-fg" />
         <span className="truncate text-[14px] font-semibold tracking-tight">{agencyName}</span>
       </div>
 

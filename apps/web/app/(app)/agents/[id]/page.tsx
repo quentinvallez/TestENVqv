@@ -151,7 +151,7 @@ export default async function AgentPage({ params, searchParams }: { params: Prom
                   {(["microsoft", "google"] as const)
                     .filter((p) => available[p])
                     .map((p) => (
-                      <a key={p} href={`/api/calendar/${p}/start?agentId=${agent.id}`} className="inline-flex h-8 items-center rounded-md bg-primary px-3 font-medium text-primary-fg hover:opacity-90">
+                      <a key={p} href={`/api/calendar/${p}/start?agentId=${agent.id}`} className="inline-flex h-8 items-center rounded-full bg-primary px-3 font-medium text-primary-fg hover:opacity-90">
                         {t("Connect {provider}", { provider: p === "google" ? "Gmail" : "Outlook" })}
                       </a>
                     ))}

@@ -63,7 +63,7 @@ export default async function ListingPage({ params, searchParams }: { params: Pr
                   href={booking.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex h-7 items-center rounded-md bg-primary px-2.5 text-[12px] font-medium text-primary-fg hover:opacity-90"
+                  className="inline-flex h-7 items-center rounded-full bg-primary px-2.5 text-[12px] font-medium text-primary-fg hover:opacity-90"
                 >
                   <span className="sm:hidden">{t("Website")}</span>
                   <span className="hidden sm:inline">{t("See on website")}</span>
@@ -80,7 +80,7 @@ export default async function ListingPage({ params, searchParams }: { params: Pr
                   <Link
                     href={`/book/${listing.id}`}
                     target="_blank"
-                    className="inline-flex h-7 items-center rounded-md bg-primary px-2.5 text-[12px] font-medium text-primary-fg hover:opacity-90"
+                    className="inline-flex h-7 items-center rounded-full bg-primary px-2.5 text-[12px] font-medium text-primary-fg hover:opacity-90"
                   >
                     <span className="sm:hidden">{t("Booking page")}</span>
                     <span className="hidden sm:inline">{t("Open booking page")}</span>

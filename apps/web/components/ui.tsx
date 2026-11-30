@@ -11,7 +11,7 @@ export function Button({
   return (
     <button
       className={cn(
-        "inline-flex items-center justify-center gap-1.5 rounded-md font-medium whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-50",
+        "inline-flex items-center justify-center gap-1.5 rounded-full font-medium whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-50",
         size === "sm" ? "h-7 px-2.5 text-[12px]" : "h-8 px-3 text-[13px]",
         variant === "primary" && "bg-primary text-primary-fg hover:opacity-90",
         variant === "secondary" && "border border-line bg-panel text-fg hover:bg-hover",
@@ -26,7 +26,7 @@ export function Button({
 }
 
 export function Panel({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("rounded-lg border border-line bg-panel", className)} {...props} />;
+  return <div className={cn("rounded-xl border border-line bg-panel", className)} {...props} />;
 }
 
 export function PageHeader({
@@ -142,7 +142,7 @@ export function Stat({ label, value, hint }: { label: string; value: React.React
   return (
     <Panel className="px-4 py-3.5">
       <div className="text-[12px] text-muted">{label}</div>
-      <div className="mt-1 text-[22px] font-semibold tracking-tight tabular-nums">{value}</div>
+      <div className="mt-1 font-head text-[22px] font-semibold tracking-tight tabular-nums">{value}</div>
       {hint && <div className="mt-0.5 text-[12px] text-faint">{hint}</div>}
     </Panel>
   );
