@@ -11,6 +11,7 @@ import { useT } from "@/lib/i18n/client";
 import { LanguagePicker } from "./language-picker";
 import { openCommandMenu } from "./command-menu";
 import { navItemActive, navSections } from "./nav";
+import { UnbirdMark } from "./unbird-logo";
 
 const tabs = [
   { href: "/", label: msg("Home"), icon: LayoutGrid },
@@ -58,7 +59,10 @@ export function MobileTabBar({ agencyName, userName, myAgentId }: { agencyName: 
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-5 pt-4 pb-2">
-              <span className="font-semibold">{agencyName}</span>
+              <span className="flex min-w-0 items-center gap-2">
+                <UnbirdMark className="h-[18px]" />
+                <span className="truncate font-semibold">{agencyName}</span>
+              </span>
               <button onClick={() => setMoreOpen(false)} className="-mr-2 p-2 text-muted" aria-label={t("Close")}>
                 <X className="size-5" />
               </button>

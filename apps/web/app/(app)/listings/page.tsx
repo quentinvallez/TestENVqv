@@ -17,7 +17,7 @@ export default async function ListingsPage() {
       <PageHeader
         crumbs={[{ label: t("Listings") }]}
         actions={
-          <Link href="/listings/website" className="inline-flex h-7 items-center gap-1.5 rounded-md bg-primary px-2.5 text-[12px] font-medium text-primary-fg hover:opacity-90">
+          <Link href="/listings/website" className="inline-flex h-7 items-center gap-1.5 rounded-full bg-primary px-2.5 text-[12px] font-medium text-primary-fg hover:opacity-90">
             <Globe className="size-3.5" />
             <span className="hidden sm:inline">{t("Import from website")}</span>
           </Link>
@@ -30,7 +30,7 @@ export default async function ListingsPage() {
             title={t("No listings yet")}
             description={t("Give your website address and we read your listings from it, with their agents. They stay in sync every night.")}
             action={
-              <Link href="/listings/website" className="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-[13px] font-medium text-primary-fg hover:opacity-90">
+              <Link href="/listings/website" className="inline-flex h-8 items-center gap-1.5 rounded-full bg-primary px-3 text-[13px] font-medium text-primary-fg hover:opacity-90">
                 <Globe className="size-4" />
                 {t("Import from your website")}
               </Link>

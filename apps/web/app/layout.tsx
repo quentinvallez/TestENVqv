@@ -4,8 +4,8 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Viewing",
-  description: "The AI-native platform for real estate agencies.",
+  title: "Unbird",
+  description: "Every viewing, planned automatically.",
 };
 
 export const viewport: Viewport = {

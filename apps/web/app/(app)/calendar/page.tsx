@@ -78,7 +78,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
         actions={
           <div className="flex items-center gap-1">
             <span className="mr-2 hidden text-muted md:inline">{rangeLabel}</span>
-            <Link href="/appointments/new" className="mr-1 flex h-7 items-center gap-1 rounded-md bg-primary px-2.5 font-medium text-primary-fg hover:opacity-90">
+            <Link href="/appointments/new" className="mr-1 flex h-7 items-center gap-1 rounded-full bg-primary px-2.5 font-medium text-primary-fg hover:opacity-90">
               <Plus className="size-3.5" />
               <span className="hidden sm:inline">{t("Book a viewing")}</span>
               <span className="sm:hidden">{t("Book")}</span>
@@ -174,7 +174,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
             <div />
             {days.map((d) => (
               <div key={d.getTime()} className="border-l border-line px-2 py-2 text-[12px]">
-                <span className={d.getTime() === today ? "rounded bg-primary px-1.5 py-0.5 font-medium text-primary-fg" : "text-muted"}>{dayLabel(d)}</span>
+                <span className={d.getTime() === today ? "rounded-full bg-primary px-2 py-0.5 font-medium text-primary-fg" : "text-muted"}>{dayLabel(d)}</span>
               </div>
             ))}
           </div>

@@ -1,0 +1,93 @@
+/*
+ * Unbird brand for our own screens: the back office and the login pages.
+ * Taken from the Unbird website (unbird.netlify.app): warm cream and near-black,
+ * one orange accent, Archivo (expanded) for headings and Poppins for text.
+ *
+ * Only pages that carry data-brand="unbird" get it (the (app) and (auth) layouts).
+ * Everything a client sees (booking widget, booking page, occupant and valuation
+ * pages, previews) keeps the neutral tokens of globals.css and the agency's own colour.
+ * The fonts are imported next to this file in lib/unbird-brand.ts.
+ */
+:root:has([data-brand="unbird"]) {
+  --canvas: #f5f2ed;
+  --panel: #ffffff;
+  --hover: #eee9e2;
+  --line: #e8e3dc;
+  --line-strong: #d8d1c7;
+  --fg: #161310;
+  --muted: #6b655e;
+  --faint: #a29b92;
+  --primary: #ff5a1f;
+  --primary-fg: #0e0e0e;
+  --accent-text: #d9480f;
+  --logo-eye: var(--canvas);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):has([data-brand="unbird"]) {
+    --canvas: #0e0e0e;
+    --panel: #1a1a1a;
+    --hover: #242220;
+    --line: #2a2826;
+    --line-strong: #3a3734;
+    --fg: #f2eee8;
+    --muted: #8a8580;
+    --faint: #625e5a;
+    --primary: #ff5a1f;
+    --primary-fg: #0e0e0e;
+    --accent-text: #ff5a1f;
+    --ai: #a78bfa;
+    --ai-soft: #1d1730;
+    --ai-line: #33285a;
+    --logo-eye: var(--canvas);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"]:has([data-brand="unbird"]) {
+  --canvas: #0e0e0e;
+  --panel: #1a1a1a;
+  --hover: #242220;
+  --line: #2a2826;
+  --line-strong: #3a3734;
+  --fg: #f2eee8;
+  --muted: #8a8580;
+  --faint: #625e5a;
+  --primary: #ff5a1f;
+  --primary-fg: #0e0e0e;
+  --accent-text: #ff5a1f;
+  --ai: #a78bfa;
+  --ai-soft: #1d1730;
+  --ai-line: #33285a;
+  --logo-eye: var(--canvas);
+  color-scheme: dark;
+}
+
+[data-brand="unbird"] {
+  --font-head: "Archivo Variable", "Archivo", system-ui, sans-serif;
+  font-family: "Poppins", var(--font-geist-sans), system-ui, sans-serif;
+}
+
+/* Page titles in the brand's expanded Archivo, as on the website. */
+[data-brand="unbird"] h1,
+[data-brand="unbird"] .font-head {
+  font-family: var(--font-head);
+  font-stretch: 125%;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+/* Stat numbers a little lighter, like the figures on the website. */
+[data-brand="unbird"] .font-head.tabular-nums {
+  font-weight: 450;
+}
+
+[data-brand="unbird"] :focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+:root:has([data-brand="unbird"]) ::selection {
+  background: color-mix(in srgb, var(--primary) 25%, transparent);
+}

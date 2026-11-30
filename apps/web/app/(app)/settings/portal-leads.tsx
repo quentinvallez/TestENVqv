@@ -143,7 +143,7 @@ export async function PortalLeads({ ctx, copies }: { ctx: ToolContext; copies: b
                     <a
                       key={p}
                       href={`/api/calendar/${p}/start?office=1`}
-                      className={`inline-flex h-7 items-center rounded-md px-2.5 text-[12px] font-medium ${p === "microsoft" && !status.offices.length ? "bg-primary text-primary-fg hover:opacity-90" : "border border-line hover:bg-hover"}`}
+                      className={`inline-flex h-7 items-center rounded-full px-2.5 text-[12px] font-medium ${p === "microsoft" && !status.offices.length ? "bg-primary text-primary-fg hover:opacity-90" : "border border-line hover:bg-hover"}`}
                     >
                       {t("Connect {provider}", { provider: p === "microsoft" ? "Outlook" : "Gmail" })}
                     </a>
