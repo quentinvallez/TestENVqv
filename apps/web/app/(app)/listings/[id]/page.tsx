@@ -4,8 +4,9 @@ import { CalendarDays, ExternalLink, FileText, ImagePlus, KeyRound, Megaphone, M
 import Link from "next/link";
 import { BookingAnswers } from "@/components/booking-answers";
 import { CopyLinkButton } from "@/components/copy-link";
-import { addOccupantAction, assignAgentAction, cancelOpenHouseAction, planOpenHouseAction, setListingAccessAction, suggestToMatchesAction, updateOccupantAction } from "../../actions";
+import { addOccupantAction, assignAgentAction, cancelOpenHouseAction, planOpenHouseAction, saveListingAvailabilityAction, setListingAccessAction, suggestToMatchesAction, updateOccupantAction } from "../../actions";
 import { OccupantForm } from "./occupant-form";
+import { ListingAvailabilityForm } from "./availability-form";
 import { OpenHouseForm } from "./open-house-form";
 import { AgentPicker } from "./agent-picker";
 import { ListingPhoto } from "@/components/listing-photo";
@@ -15,11 +16,11 @@ import { address, formatDateTime, formatDay, formatPrice, formatRelative, format
 import { appointmentStatusMeta, leadStageMeta, listingStatusMeta, propertyTypeLabel, sourceLabel } from "@/lib/labels";
 import { getT } from "@/lib/i18n/server";
 import { msg } from "@/lib/i18n";
+import { AGENCY_TIMEZONE } from "@viewing/core/time";
 
 const tabIds = ["viewings", "owner", "leads", "details", "advertising", "staging", "notes"] as const;
 
-const weekdayNames = [msg("Sun"), msg("Mon"), msg("Tue"), msg("Wed"), msg("Thu"), msg("Fri"), msg("Sat")];
-const hhmm = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+const localDate = (date: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: AGENCY_TIMEZONE }).format(date);
 const accessLabel = { agent: msg("The agency has the key"), owner: msg("Lived in by the owner"), tenant: msg("Rented out, tenant lives there") } as const;
 type TabId = (typeof tabIds)[number];
 
@@ -273,22 +274,12 @@ export default async function ListingPage({ params, searchParams }: { params: Pr
                       ))}
                     </select>
                   </label>
-                  <label className="flex flex-col gap-1.5">
-                    <span className="text-[12px] font-medium text-muted">{t("Notice the occupants need")}</span>
-                    <select name="notice" defaultValue={occupancy.viewingNoticeHours ?? 0} className="h-8 rounded-md border border-line bg-panel px-2">
-                      {[0, 12, 24, 48, 72].map((h) => (
-                        <option key={h} value={h}>
-                          {h === 0 ? t("Usual (2 hours)") : h < 24 ? t("{n} hours", { n: h }) : h === 24 ? t("1 day") : t("{n} days", { n: h / 24 })}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
                   <Button size="md">{t("Save")}</Button>
                 </form>
                 <p className="mt-3 text-muted">
                   {occupancy.access === "agent"
                     ? t("Viewings follow the agent's agenda only. Owners you add below still get an alert for each viewing.")
-                    : t("Only the times the occupants give through their link can be booked, inside the agent's agenda. Viewings of this home are planned back to back.")}
+                    : t("Only the visiting times below can be booked, inside the agent's agenda. Viewings of this home are planned back to back.")}
                 </p>
                 {occupancy.access !== "agent" && listing.status === "active" && (occupancy.awaitingOccupant || occupancy.slotsNext14Days === 0) && (
                   <p className="mt-2 flex items-center gap-2">
@@ -298,21 +289,24 @@ export default async function ListingPage({ params, searchParams }: { params: Pr
                       : t("No common time with the agent in the next 14 days.")}
                   </p>
                 )}
-                {occupancy.access !== "agent" && occupancy.windows.length > 0 && (
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {occupancy.windows.map((w, i) => (
-                      <Pill key={i}>
-                        {t(weekdayNames[w.weekday]!)} {hhmm(w.startMinute)}–{hhmm(w.endMinute)}
-                      </Pill>
-                    ))}
-                    {occupancy.slotsNext14Days !== null && <span className="self-center text-[12px] text-muted">{t("{n} bookable times in the next 14 days", { n: occupancy.slotsNext14Days })}</span>}
-                  </div>
+                {occupancy.access !== "agent" && occupancy.slotsNext14Days !== null && occupancy.windows.length > 0 && (
+                  <p className="mt-2 text-[12px] text-muted">{t("{n} bookable times in the next 14 days", { n: occupancy.slotsNext14Days })}</p>
                 )}
-                {occupancy.blocks.length > 0 && (
-                  <p className="mt-2 text-muted">
-                    {t("Away:")} {occupancy.blocks.map((b) => `${t.day(b.startsAt)} – ${t.day(new Date(b.endsAt.getTime() - 1))}`).join(", ")}
-                  </p>
-                )}
+              </Panel>
+
+              <Panel className="p-4">
+                <h2 className="font-medium">{t("When can the home be visited?")}</h2>
+                <p className="mb-3 text-muted">
+                  {occupancy.access === "agent"
+                    ? t("Fill this in for the owner or tenant, for instance after a phone call, or let them do it through their link. Once times are saved, only those times can be booked.")
+                    : t("Fill this in for the owner or tenant, for instance after a phone call, or let them do it through their link. Either way, the latest save counts.")}
+                </p>
+                <ListingAvailabilityForm
+                  windows={occupancy.windows}
+                  away={occupancy.blocks.map((b) => ({ from: localDate(b.startsAt), to: localDate(new Date(b.endsAt.getTime() - 1)) }))}
+                  noticeHours={occupancy.viewingNoticeHours}
+                  action={saveListingAvailabilityAction.bind(null, listing.id)}
+                />
               </Panel>
 
               <Panel className="divide-y divide-line">

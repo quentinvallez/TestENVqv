@@ -42,6 +42,7 @@ Sign up, then click **Load demo data** on the dashboard.
 
 - Each listing has an **access mode** (`listings.access`): "agent" (the agency has the key, only the agent's agenda counts), "owner" or "tenant" (someone lives there). Set it on the listing's **Owner** tab.
 - Owners and tenants (`listing_occupants`) get a private link `/s/<token>`, no account: they give the weekly times the home can be visited, days away and the notice they need, see the upcoming viewings (visitors by first name and initial only), report a problem with one, and can subscribe to an iCal feed. The invitation with the link is a draft for approval.
+- The agency can fill in the same times for them on the **Owner** tab (`listings_set_availability`), e.g. after a phone call; the latest save counts. Saving times on a listing still set to "the agency has the key" makes it occupied (owner, or tenant when only tenants are listed), and the owner's link always shows the times form.
 - For an occupied home, bookable slots = the agent's free time ∩ the occupants' windows − their days away, with the larger notice. Viewings at the same house go back to back (no travel buffer). Booking takes a per-listing lock after the agent's. Without any window, visitors can only request a viewing.
 - Occupants get an alert for each booked, moved or cancelled viewing and the evening before (fixed templates, sent automatically unless Settings → Automations says to ask first). If they change their times or report a problem, nothing is cancelled: the visitor's conversation gets a draft asking them to move.
 

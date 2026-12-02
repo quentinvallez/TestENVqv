@@ -78,19 +78,18 @@ export default async function OccupantPage({ params, searchParams }: { params: P
         <p className="mt-1 text-center text-[12px] text-muted">{t.calendarHint}</p>
       </section>
 
-      {occupied && (
-        <section className="border-b border-line p-5">
-          <h2 className="font-medium">{t.when}</h2>
-          <p className="mb-4 text-muted">{t.whenHint}</p>
-          <OccupantAvailabilityForm
-            lang={lang}
-            windows={page.windows}
-            away={page.blocks.map((b) => ({ from: localDate(b.startsAt), to: localDate(new Date(b.endsAt.getTime() - 1)) }))}
-            noticeHours={page.listing.viewingNoticeHours}
-            action={saveOccupantAvailabilityAction.bind(null, token)}
-          />
-        </section>
-      )}
+      {/* Always open: giving times while the agency has the key makes the home occupied, so only those times can be booked. */}
+      <section className="border-b border-line p-5">
+        <h2 className="font-medium">{t.when}</h2>
+        <p className="mb-4 text-muted">{occupied ? t.whenHint : t.whenHintAgent}</p>
+        <OccupantAvailabilityForm
+          lang={lang}
+          windows={page.windows}
+          away={page.blocks.map((b) => ({ from: localDate(b.startsAt), to: localDate(new Date(b.endsAt.getTime() - 1)) }))}
+          noticeHours={page.listing.viewingNoticeHours}
+          action={saveOccupantAvailabilityAction.bind(null, token)}
+        />
+      </section>
 
       {page.agent && (
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 p-5 text-muted">

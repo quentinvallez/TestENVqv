@@ -66,6 +66,7 @@ AI-native platform for Belgian real estate agencies. Read README.md for the arch
 ## Owners and tenants
 
 - An occupied listing (`access` "owner"/"tenant") only offers slots inside its occupants' windows (`listing_windows`, `listing_blocks`); always pass `listingId` to `availability_slots` when the viewing is for a listing. Occupants act through their token (`occupants_*` tools, `occupantAgency` in `@viewing/core/public`).
+- Visiting times are filled in by the occupant through their link (`occupants_set_availability`) or by the agency on the listing's Owner tab (`listings_set_availability`), both through `replaceAvailability`; saving times on an `agent` listing switches it to occupied.
 - Occupants see visitors only as first name + initial (`visitorLabel`), never contact details. Their alerts (`planner/occupants.ts`) are fixed templates sent automatically unless `autonomy.occupant_alerts = "suggest"`; anything to a visitor stays a draft.
 
 ## Channels

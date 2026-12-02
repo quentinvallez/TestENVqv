@@ -21,7 +21,7 @@ import { approveSignup, claimSignup, declineSignup, finishSignup, listSignups, r
 import { createWidgetPreview, deleteWidgetPreview, listWidgetPreviews, noteWidgetPreview } from "./tools/previews";
 import { importWebsiteListings, importWebsitePage, websiteImportStatus } from "./tools/website";
 import { cancelOpenHouse, listOpenHouses, planOpenHouse } from "./tools/open-houses";
-import { addListingOccupant, getOccupantPage, listListingOccupants, reportOccupantProblem, requestViewing, setListingAccess, setOccupantAvailability, updateListingOccupant } from "./tools/occupants";
+import { addListingOccupant, getOccupantPage, listListingOccupants, reportOccupantProblem, requestViewing, setListingAccess, setListingAvailability, setOccupantAvailability, updateListingOccupant } from "./tools/occupants";
 import type { Tool } from "./tool";
 
 /** The registry of every action in the product. */
@@ -99,6 +99,7 @@ export const tools = {
   updateListingOccupant,
   getOccupantPage,
   setOccupantAvailability,
+  setListingAvailability,
   reportOccupantProblem,
   requestViewing,
   updateAutomationSettings,

@@ -83,6 +83,58 @@ async function viewingsOutsideHome(ctx: ToolContext, listingId: string) {
   );
 }
 
+type AvailabilityInput = {
+  windows: { weekday: number; startMinute: number; endMinute: number }[];
+  away: { from: string; to: string; note?: string }[];
+  viewingNoticeHours?: number | null;
+};
+
+/**
+ * Replaces a listing's weekly visiting times, days away and notice. Giving times
+ * means someone lives there: a listing still set to "the agency has the key"
+ * becomes occupied, so only those times can be booked. Booked viewings that no
+ * longer fit are not cancelled; their visitors get a draft asking them to move.
+ */
+async function replaceAvailability(
+  ctx: ToolContext,
+  listing: typeof listings.$inferSelect,
+  input: AvailabilityInput,
+  by: { occupantId: string | null; role: "owner" | "tenant"; who: string },
+) {
+  const day = (iso: string) => {
+    const [year, month, d] = iso.split("-").map(Number);
+    return zonedTime({ year: year!, month: month!, day: d! });
+  };
+  const access = listing.access === "agent" && input.windows.length ? by.role : listing.access;
+  await ctx.db.transaction(async (tx) => {
+    await tx.delete(listingWindows).where(and(eq(listingWindows.agencyId, ctx.agencyId), eq(listingWindows.listingId, listing.id)));
+    if (input.windows.length) await tx.insert(listingWindows).values(input.windows.map((w) => ({ ...w, agencyId: ctx.agencyId, listingId: listing.id })));
+    await tx.delete(listingBlocks).where(and(eq(listingBlocks.agencyId, ctx.agencyId), eq(listingBlocks.listingId, listing.id)));
+    if (input.away.length) {
+      await tx.insert(listingBlocks).values(
+        input.away.map((a) => ({ agencyId: ctx.agencyId, listingId: listing.id, startsAt: day(a.from), endsAt: startOfZonedDay(day(a.to), 1), note: a.note ?? null })),
+      );
+    }
+    await tx
+      .update(listings)
+      .set({ access, ...(input.viewingNoticeHours !== undefined && { viewingNoticeHours: input.viewingNoticeHours }) })
+      .where(and(eq(listings.agencyId, ctx.agencyId), eq(listings.id, listing.id)));
+  });
+  await recordEvent(ctx, {
+    type: "listing.availability_changed",
+    subjectType: "listing",
+    subjectId: listing.id,
+    data: { occupantId: by.occupantId, byAgency: by.occupantId === null, windows: input.windows.length, away: input.away.length, viewingNoticeHours: input.viewingNoticeHours },
+  });
+  if (access !== listing.access) {
+    await recordEvent(ctx, { type: "listing.access_changed", subjectType: "listing", subjectId: listing.id, data: { from: listing.access, to: access, because: "availability" } });
+  }
+  if (access === "agent") return { conflicts: 0, access, previousAccess: listing.access };
+  const outside = await viewingsOutsideHome(ctx, listing.id);
+  const drafted = await draftOccupantConflicts(ctx, listing, outside.map((v) => v.id), `${by.who} changed the times the home can be visited.`);
+  return { conflicts: drafted.length, access, previousAccess: listing.access };
+}
+
 // ---------------------------------------------------------------- back office
 
 export const setListingAccess = defineTool({
@@ -103,6 +155,25 @@ export const setListingAccess = defineTool({
       .where(and(eq(listings.agencyId, ctx.agencyId), eq(listings.id, listing.id)));
     await recordEvent(ctx, { type: "listing.access_changed", subjectType: "listing", subjectId: listing.id, data: { from: listing.access, to: input.access, viewingNoticeHours: input.viewingNoticeHours } });
     return { access: input.access };
+  },
+});
+
+export const setListingAvailability = defineTool({
+  name: "listings_set_availability",
+  description:
+    "The agency fills in, for the owner or tenant, the weekly times the home can be visited, the periods they're away (whole days) and the notice they need, e.g. after a phone call. Same effect as the occupant doing it through their link: a listing set to \"the agency has the key\" becomes occupied, and booked viewings that no longer fit get a draft asking the visitor to move.",
+  mutates: true,
+  input: z.object({
+    listingId: z.string(),
+    windows: z.array(weeklyWindow).max(28),
+    away: z.array(z.object({ from: isoDay, to: isoDay, note: z.string().trim().max(200).optional() }).refine((a) => a.to >= a.from, "The end date must be after the start")).max(20),
+    viewingNoticeHours: z.number().int().min(0).max(168).nullable().optional(),
+  }),
+  run: async (ctx, input) => {
+    const listing = await getListing(ctx, input.listingId);
+    const occupants = await ctx.db.select({ role: listingOccupants.role }).from(listingOccupants).where(and(eq(listingOccupants.agencyId, ctx.agencyId), eq(listingOccupants.listingId, listing.id)));
+    const role = listing.access === "tenant" || (occupants.length > 0 && occupants.every((o) => o.role === "tenant")) ? "tenant" : "owner";
+    return replaceAvailability(ctx, listing, input, { occupantId: null, role, who: "The agency" });
   },
 });
 
@@ -265,35 +336,8 @@ export const setOccupantAvailability = defineTool({
   }),
   run: async (ctx, input) => {
     const occupant = await occupantByToken(ctx, input.token);
-    const listing = occupant.listing;
-    const day = (iso: string) => {
-      const [year, month, d] = iso.split("-").map(Number);
-      return zonedTime({ year: year!, month: month!, day: d! });
-    };
-    await ctx.db.transaction(async (tx) => {
-      await tx.delete(listingWindows).where(and(eq(listingWindows.agencyId, ctx.agencyId), eq(listingWindows.listingId, listing.id)));
-      if (input.windows.length) await tx.insert(listingWindows).values(input.windows.map((w) => ({ ...w, agencyId: ctx.agencyId, listingId: listing.id })));
-      await tx.delete(listingBlocks).where(and(eq(listingBlocks.agencyId, ctx.agencyId), eq(listingBlocks.listingId, listing.id)));
-      if (input.away.length) {
-        await tx.insert(listingBlocks).values(
-          input.away.map((a) => ({ agencyId: ctx.agencyId, listingId: listing.id, startsAt: day(a.from), endsAt: startOfZonedDay(day(a.to), 1), note: a.note ?? null })),
-        );
-      }
-      if (input.viewingNoticeHours !== undefined) {
-        await tx.update(listings).set({ viewingNoticeHours: input.viewingNoticeHours }).where(and(eq(listings.agencyId, ctx.agencyId), eq(listings.id, listing.id)));
-      }
-    });
-    await recordEvent(ctx, {
-      type: "listing.availability_changed",
-      subjectType: "listing",
-      subjectId: listing.id,
-      data: { occupantId: occupant.id, windows: input.windows.length, away: input.away.length, viewingNoticeHours: input.viewingNoticeHours },
-    });
-    if (listing.access === "agent") return { conflicts: 0 };
-    const outside = await viewingsOutsideHome(ctx, listing.id);
     const who = occupant.contact.firstName ?? (occupant.role === "tenant" ? "the tenant" : "the owner");
-    const drafted = await draftOccupantConflicts(ctx, listing, outside.map((v) => v.id), `${who} changed the times the home can be visited.`);
-    return { conflicts: drafted.length };
+    return replaceAvailability(ctx, occupant.listing, input, { occupantId: occupant.id, role: occupant.role, who });
   },
 });
 

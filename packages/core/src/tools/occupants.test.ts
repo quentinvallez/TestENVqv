@@ -102,6 +102,30 @@ describe.skipIf(!process.env.DATABASE_URL)("owners and tenants", () => {
     expect(lead!.stage).toBe("new");
   });
 
+  it("lets the agency fill in the times for the owner, which makes a key-held listing occupied", async () => {
+    const other = (await db.select().from(schema.listings).where(and(eq(schema.listings.agencyId, agencyId), eq(schema.listings.status, "active"), eq(schema.listings.access, "agent"))))[0]!;
+    const result = await runTool(tools.setListingAvailability, ctx, { listingId: other.id, windows: [{ weekday: 6, startMinute: 600, endMinute: 720 }], away: [], viewingNoticeHours: 24 });
+    expect(result.access).toBe("owner");
+    const occupancy = await runTool(tools.listListingOccupants, ctx, { listingId: other.id });
+    expect(occupancy.access).toBe("owner");
+    expect(occupancy.viewingNoticeHours).toBe(24);
+    expect(occupancy.windows).toEqual([{ weekday: 6, startMinute: 600, endMinute: 720 }]);
+    const { slots } = await runTool(tools.availableSlots, ctx, { listingId: other.id });
+    for (const s of slots) expect(hour(s.start)).toBeGreaterThanOrEqual(10);
+    // Emptying the times doesn't flip it back: the agency decides that on the Owner tab.
+    const emptied = await runTool(tools.setListingAvailability, ctx, { listingId: other.id, windows: [], away: [] });
+    expect(emptied.access).toBe("owner");
+  });
+
+  it("lets an owner give times through the link while the agency still has the key", async () => {
+    const other = (await db.select().from(schema.listings).where(and(eq(schema.listings.agencyId, agencyId), eq(schema.listings.status, "active"), eq(schema.listings.access, "agent"))))[0]!;
+    const added = await runTool(tools.addListingOccupant, ctx, { listingId: other.id, role: "tenant", contact: { firstName: "Tom", email: "tom@example.com", whatsappOptIn: false } });
+    const result = await runTool(tools.setOccupantAvailability, visitorCtx, { token: added.link.slice(3), windows: weekdays10to12, away: [] });
+    expect(result.access).toBe("tenant");
+    const page = await runTool(tools.getOccupantPage, visitorCtx, { token: added.link.slice(3) });
+    expect(page.windows).toHaveLength(5);
+  });
+
   it("rejects a link from another agency", async () => {
     const other: ToolContext = { db, agencyId: newId("org"), actor: { type: "contact", id: null } };
     await expect(runTool(tools.getOccupantPage, other, { token })).rejects.toThrow();

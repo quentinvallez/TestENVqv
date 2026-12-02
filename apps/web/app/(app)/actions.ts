@@ -8,6 +8,7 @@ import { redirect } from "next/navigation";
 import type { BookingQuestion } from "@viewing/db/schema";
 import { z } from "zod";
 import { getToolContext, requireAdmin } from "@/lib/context";
+import { readAvailabilityForm } from "@/lib/availability-form";
 
 export async function seedDemoAction() {
   await runTool(tools.seedDemoData, await getToolContext(), {});
@@ -294,13 +295,22 @@ export async function setBookingLauncherAction(on: boolean) {
 }
 
 export async function setListingAccessAction(listingId: string, form: FormData) {
-  const notice = Number(form.get("notice"));
-  await runTool(tools.setListingAccess, await getToolContext(), {
-    listingId,
-    access: String(form.get("access")) as "agent" | "owner" | "tenant",
-    viewingNoticeHours: notice > 0 ? notice : null,
-  });
+  await runTool(tools.setListingAccess, await getToolContext(), { listingId, access: String(form.get("access")) as "agent" | "owner" | "tenant" });
   revalidatePath(`/listings/${listingId}`);
+}
+
+export type ListingAvailabilityState = { saved?: boolean; conflicts?: number; madeOccupied?: boolean; error?: boolean } | undefined;
+
+/** The agency fills in the owner's or tenant's visiting times, days away and notice for them (e.g. after a phone call). */
+export async function saveListingAvailabilityAction(listingId: string, _state: ListingAvailabilityState, form: FormData): Promise<ListingAvailabilityState> {
+  try {
+    const result = await runTool(tools.setListingAvailability, await getToolContext(), { listingId, ...readAvailabilityForm(form) });
+    revalidatePath(`/listings/${listingId}`);
+    return { saved: true, conflicts: result.conflicts, madeOccupied: result.access !== result.previousAccess };
+  } catch (error) {
+    console.error(error);
+    return { error: true };
+  }
 }
 
 export type OccupantState = { added?: boolean; error?: string } | undefined;

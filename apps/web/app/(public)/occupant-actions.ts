@@ -3,27 +3,16 @@
 import { runTool, tools } from "@viewing/core";
 import { occupantAgency, publicContext } from "@viewing/core/public";
 import { revalidatePath } from "next/cache";
+import { readAvailabilityForm } from "@/lib/availability-form";
 
 export type OccupantFormState = { saved?: boolean; conflicts?: number; error?: boolean } | undefined;
-
-const toMinutes = (value: FormDataEntryValue | null) => {
-  const [h, m] = String(value ?? "").split(":").map(Number);
-  return (h ?? 0) * 60 + (m ?? 0);
-};
 
 /** The owner or tenant saves the weekly times their home can be visited, the days they're away and their notice. */
 export async function saveOccupantAvailabilityAction(token: string, _state: OccupantFormState, form: FormData): Promise<OccupantFormState> {
   const found = await occupantAgency(token);
   if (!found) return { error: true };
-  const windows = [0, 1, 2, 3, 4, 5, 6]
-    .filter((day) => form.get(`on-${day}`) === "on")
-    .map((weekday) => ({ weekday, startMinute: toMinutes(form.get(`start-${weekday}`)), endMinute: toMinutes(form.get(`end-${weekday}`)) }));
-  const from = form.getAll("away-from").map(String);
-  const to = form.getAll("away-to").map(String);
-  const away = from.map((f, i) => ({ from: f, to: to[i] || f })).filter((a) => a.from);
-  const notice = Number(form.get("notice"));
   try {
-    const result = await runTool(tools.setOccupantAvailability, publicContext(found.agencyId), { token, windows, away, viewingNoticeHours: notice > 0 ? notice : null });
+    const result = await runTool(tools.setOccupantAvailability, publicContext(found.agencyId), { token, ...readAvailabilityForm(form) });
     revalidatePath(`/s/${token}`);
     return { saved: true, conflicts: result.conflicts };
   } catch (error) {
