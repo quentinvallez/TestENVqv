@@ -1,13 +1,15 @@
-import { and, desc, eq, gte, isNotNull, like, schema, sql } from "@viewing/db";
+import { and, desc, eq, gte, inArray, isNotNull, like, ne, schema, sql } from "@viewing/db";
 import type { ValuationAnswers } from "@viewing/db/schema";
 import { randomInt } from "node:crypto";
 import { z } from "zod";
 import { recordEvent } from "../events";
 import { draftValuationFollowUp } from "../planner/agent";
+import { alertValuationRequest, MAX_VALUATION_ALERT_ADDRESSES } from "../planner/valuation-alerts";
+import { valuationStage, type ValuationStage } from "../planner/valuation-requests";
 import { defineTool, type ToolContext } from "../tool";
 import { estimate, type Comparable, type MarketMedian } from "../valuation/model";
 
-const { valuations, contacts, leads, listings, agents, postcodes, marketPrices } = schema;
+const { valuations, contacts, leads, listings, agents, postcodes, marketPrices, appointments, conversations, proposals, agencySettings } = schema;
 
 const answersSchema = z.object({
   propertyType: z.enum(["house", "apartment", "villa"]),
@@ -215,6 +217,7 @@ async function completeValuation(ctx: ToolContext, valuation: typeof valuations.
     data: { method: result?.method ?? "none", low: result?.low ?? null, high: result?.high ?? null },
   });
   await draftValuationFollowUp({ ...ctx, actor: { type: "agent", id: "planner" } }, valuation.id, { useAi });
+  await alertValuationRequest(ctx, valuation.id);
   return result;
 }
 
@@ -259,12 +262,94 @@ export const getValuation = defineTool({
   },
 });
 
+export type ValuationRequest = typeof valuations.$inferSelect & {
+  stage: ValuationStage;
+  agent: { id: string; name: string } | null;
+  visit: { id: string; startsAt: Date; status: string; agentName: string | null } | null;
+  /** The message offering a valuation visit, while it waits for an OK. */
+  draft: { id: string; summary: string; conversationId: string } | null;
+};
+
+/** Valuations with what happened since: the visit, the drafted message, the derived stage. */
+async function withProgress(ctx: ToolContext, rows: (typeof valuations.$inferSelect)[], now = new Date()): Promise<ValuationRequest[]> {
+  const leadIds = rows.map((v) => v.leadId).filter((id): id is string => Boolean(id));
+  const agentIds = [...new Set(rows.map((v) => v.agentId).filter((id): id is string => Boolean(id)))];
+  const [agentRows, visits, drafts] = await Promise.all([
+    agentIds.length ? ctx.db.select({ id: agents.id, name: agents.name }).from(agents).where(and(eq(agents.agencyId, ctx.agencyId), inArray(agents.id, agentIds))) : [],
+    leadIds.length
+      ? ctx.db.query.appointments.findMany({
+          where: and(eq(appointments.agencyId, ctx.agencyId), inArray(appointments.leadId, leadIds), eq(appointments.type, "valuation"), ne(appointments.status, "cancelled")),
+          columns: { id: true, leadId: true, startsAt: true, status: true },
+          with: { agent: { columns: { name: true } } },
+          orderBy: desc(appointments.startsAt),
+        })
+      : [],
+    leadIds.length
+      ? ctx.db
+          .select({ id: proposals.id, summary: proposals.summary, conversationId: conversations.id, leadId: conversations.leadId })
+          .from(proposals)
+          .innerJoin(conversations, eq(conversations.id, proposals.conversationId))
+          .where(and(eq(proposals.agencyId, ctx.agencyId), eq(proposals.status, "pending"), inArray(conversations.leadId, leadIds)))
+          .orderBy(desc(proposals.createdAt))
+      : [],
+  ]);
+  return rows.map((v) => {
+    const visit = visits.find((a) => a.leadId === v.leadId) ?? null;
+    const draft = drafts.find((d) => d.leadId === v.leadId) ?? null;
+    const agent = agentRows.find((a) => a.id === v.agentId) ?? null;
+    return {
+      ...v,
+      stage: valuationStage({ verifiedAt: v.verifiedAt, visit }, now),
+      agent,
+      visit: visit && { id: visit.id, startsAt: visit.startsAt, status: visit.status, agentName: visit.agent?.name ?? null },
+      draft: draft && { id: draft.id, summary: draft.summary, conversationId: draft.conversationId },
+    };
+  });
+}
+
 export const listValuations = defineTool({
   name: "valuations_list",
-  description: "Recent home valuations requested through the website, verified or not.",
+  description: "Valuation requests from the website (the free valuation), newest first, confirmed or not, with their visit and stage.",
   mutates: false,
-  input: z.object({ limit: z.number().int().min(1).max(100).default(50) }),
+  input: z.object({ limit: z.number().int().min(1).max(500).default(200) }),
   run: async (ctx, input) =>
-    ctx.db.select().from(valuations).where(eq(valuations.agencyId, ctx.agencyId)).orderBy(desc(valuations.createdAt)).limit(input.limit),
+    withProgress(ctx, await ctx.db.select().from(valuations).where(eq(valuations.agencyId, ctx.agencyId)).orderBy(desc(valuations.createdAt)).limit(input.limit)),
 });
 
+export const getValuationRequest = defineTool({
+  name: "valuations_get_request",
+  description: "One valuation request by id, with its visit, the drafted message and its stage.",
+  mutates: false,
+  input: z.object({ id: z.string() }),
+  run: async (ctx, input) => {
+    const rows = await ctx.db.select().from(valuations).where(and(eq(valuations.agencyId, ctx.agencyId), eq(valuations.id, input.id)));
+    return (await withProgress(ctx, rows))[0] ?? null;
+  },
+});
+
+export const getValuationAlertSettings = defineTool({
+  name: "valuations_alert_settings",
+  description: "Who gets an email about each new valuation request: the addresses chosen in Settings, else the agent of that area.",
+  mutates: false,
+  input: z.object({}),
+  run: async (ctx) => {
+    const [row] = await ctx.db.select({ channels: agencySettings.channels }).from(agencySettings).where(eq(agencySettings.agencyId, ctx.agencyId));
+    return { addresses: row?.channels.valuationAlertAddresses ?? [], max: MAX_VALUATION_ALERT_ADDRESSES };
+  },
+});
+
+export const setValuationAlertAddresses = defineTool({
+  name: "valuations_set_alert_addresses",
+  description: "Set the email addresses that get an email about each new valuation request. Empty: the agent of that area gets it.",
+  mutates: true,
+  input: z.object({ addresses: z.array(z.string().trim().toLowerCase().email()).max(MAX_VALUATION_ALERT_ADDRESSES) }),
+  run: async (ctx, input) => {
+    const addresses = [...new Set(input.addresses)];
+    const [row] = await ctx.db.select({ channels: agencySettings.channels }).from(agencySettings).where(eq(agencySettings.agencyId, ctx.agencyId));
+    const { valuationAlertAddresses: _old, ...rest } = row?.channels ?? {};
+    const channels = addresses.length ? { ...rest, valuationAlertAddresses: addresses } : rest;
+    await ctx.db.insert(agencySettings).values({ agencyId: ctx.agencyId, channels }).onConflictDoUpdate({ target: agencySettings.agencyId, set: { channels } });
+    await recordEvent(ctx, { type: "settings.valuation_alerts_updated", subjectType: "agency", subjectId: ctx.agencyId, data: { count: addresses.length } });
+    return { addresses };
+  },
+});

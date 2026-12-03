@@ -149,7 +149,7 @@ async function loadBoard(ctx: ToolContext, now: Date) {
   const items: RequestItem[] = leadRows.map((lead) => {
     // A conversation belongs to the request when it names it, or is with the same client about the same (or no) listing.
     const convs = conversationRows.filter(
-      (c) => c.leadId === lead.id || (c.contactId === lead.contactId && (!c.listingId || !lead.listingId || c.listingId === lead.listingId) && (!c.leadId || !leadRows.some((l) => l.id === c.leadId))),
+      (c) => c.leadId === lead.id || (c.category !== "valuation" && c.contactId === lead.contactId && (!c.listingId || !lead.listingId || c.listingId === lead.listingId) && (!c.leadId || !leadRows.some((l) => l.id === c.leadId))),
     );
     convs.forEach((c) => used.add(c.id));
     const all = convs.flatMap((c) => c.messages).sort((a, b) => a.sentAt.getTime() - b.sentAt.getTime());
@@ -212,7 +212,8 @@ async function loadBoard(ctx: ToolContext, now: Date) {
   });
 
   // Our own messages to people outside a request (an owner's invitation, a seller's follow-up) that wait for approval.
-  const loose = conversationRows.filter((c) => !used.has(c.id) && c.proposals.length);
+  // Valuation requests have their own page (owner's request), so their message waits there, not on this board.
+  const loose = conversationRows.filter((c) => !used.has(c.id) && c.proposals.length && c.category !== "valuation");
   if (loose.length) {
     const people = await ctx.db.query.contacts.findMany({
       where: and(eq(schema.contacts.agencyId, ctx.agencyId), inArray(schema.contacts.id, loose.map((c) => c.contactId).filter((id): id is string => Boolean(id)))),

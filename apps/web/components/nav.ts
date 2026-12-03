@@ -1,4 +1,4 @@
-import { Building2, CalendarDays, ClipboardList, LayoutGrid, Settings, UserRound, Users, type LucideIcon } from "lucide-react";
+import { Building2, CalendarDays, ClipboardList, HousePlus, LayoutGrid, Settings, UserRound, Users, type LucideIcon } from "lucide-react";
 import { msg } from "@/lib/i18n";
 
 /** `also`: other pages that belong to this entry (highlighted with it). */
@@ -14,6 +14,7 @@ export const navSections: { title?: string; items: NavItem[] }[] = [
     items: [
       { href: "/", label: msg("Dashboard"), icon: LayoutGrid },
       { href: "/requests", label: msg("Viewing requests"), icon: ClipboardList },
+      { href: "/valuations", label: msg("Valuation requests"), icon: HousePlus },
       { href: "/calendar", label: msg("Calendar"), icon: CalendarDays, also: ["/appointments"] },
     ],
   },

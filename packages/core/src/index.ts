@@ -13,7 +13,8 @@ export { defaultBookingQuestions, localized, widgetQuestions, MAX_ANSWER_LENGTH 
 export { MAX_QUESTIONS, MAX_OPTIONS } from "./tools/booking-questions";
 export { MAX_MESSAGE_TEXT, customisableMessages, messageTail, type CustomisableMessage } from "./planner/message-texts";
 export { formatSlot, toLang, type Lang } from "./planner/language";
-export { verificationMethod } from "./tools/valuations";
+export { verificationMethod, type ValuationRequest } from "./tools/valuations";
+export { valuationStages, type ValuationStage } from "./planner/valuation-requests";
 export { whatsappProblem } from "./channels/whatsapp";
 export { conversationFor, sendMessage, normalizePhone, type SendInput, type SendResult, type WhatsAppTemplate } from "./channels";
 export { adminConsentUrl, authorizeUrl, needsAdminConsent, oauthConfigured } from "./integrations/oauth";

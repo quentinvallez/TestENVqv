@@ -90,7 +90,7 @@ describe.skipIf(!process.env.DATABASE_URL)("agency's own message texts", () => {
     const [listing] = await db.select().from(schema.listings).where(and(eq(schema.listings.agencyId, agencyId), eq(schema.listings.status, "active")));
     const [agent] = await db.select().from(schema.agents).where(eq(schema.agents.id, listing!.agentId!));
 
-    const book = async (firstName: string, language: string, startsAt: Date) => {
+    const book = async (firstName: string, language: "nl" | "fr" | "en" | "de", startsAt: Date) => {
       const [contact] = await db.insert(schema.contacts).values({ agencyId, firstName, email: `${firstName.toLowerCase()}@example.com`, language }).returning();
       const [apt] = await db
         .insert(schema.appointments)
