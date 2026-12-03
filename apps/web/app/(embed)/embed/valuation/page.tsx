@@ -17,7 +17,7 @@ export default async function ValuationEmbedPage({ searchParams }: { searchParam
   const lang = toWidgetLang(query.lang);
 
   return (
-    <EmbedFrame query={query} savedBrand={agency.branding?.primaryColor}>
+    <EmbedFrame query={query} savedBrand={agency.branding?.primaryColor} size={agency.widgetSize}>
       <ValuationWidget lang={lang} agencyName={agency.name} privacyUrl={`/privacy/${agency.id}?lang=${lang}`} request={requestValuationAction.bind(null, agency.id, lang)} verify={verifyValuationAction.bind(null, lang)} />
     </EmbedFrame>
   );

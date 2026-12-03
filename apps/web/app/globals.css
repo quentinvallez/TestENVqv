@@ -94,10 +94,26 @@ body {
   background: var(--ai-line);
 }
 
-/* Widgets inside an agency's website: larger than the back office, headings in the site's font. */
-.embed-large {
-  zoom: 1.12;
+/* Widgets inside an agency's website: sized as the agency chose (zoom set by EmbedFrame), headings in the site's font. */
+/* The pulse of the floating button on agency websites (widget.js), for the preview in Settings. */
+@keyframes widget-pulse {
+  0% {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2), 0 0 0 0 color-mix(in srgb, var(--pulse) 55%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2), 0 0 0 14px color-mix(in srgb, var(--pulse) 0%, transparent);
+  }
 }
+.widget-pulse {
+  animation: widget-pulse 2.4s ease-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .widget-pulse {
+    animation: none;
+  }
+}
+
 .embed-large h3 {
   font-family: var(--heading-font, inherit);
 }

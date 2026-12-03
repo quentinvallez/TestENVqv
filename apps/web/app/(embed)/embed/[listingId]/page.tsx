@@ -22,7 +22,7 @@ export default async function EmbedPage({ params, searchParams }: { params: Prom
   if (!widget) notFound();
 
   return (
-    <EmbedFrame query={query} savedBrand={widget.branding?.primaryColor}>
+    <EmbedFrame query={query} savedBrand={widget.branding?.primaryColor} size={widget.widgetSize}>
       <BookingWidget
         lang={lang}
         days={widget.days}
