@@ -11,6 +11,7 @@ export type { TimelineEntry } from "./tools/contacts";
 export { aiAvailable } from "./ai/client";
 export { defaultBookingQuestions, localized, widgetQuestions, MAX_ANSWER_LENGTH } from "./planner/qualification";
 export { MAX_QUESTIONS, MAX_OPTIONS } from "./tools/booking-questions";
+export { MAX_MESSAGE_TEXT, customisableMessages, messageTail, type CustomisableMessage } from "./planner/message-texts";
 export { formatSlot, toLang, type Lang } from "./planner/language";
 export { verificationMethod } from "./tools/valuations";
 export { whatsappProblem } from "./channels/whatsapp";

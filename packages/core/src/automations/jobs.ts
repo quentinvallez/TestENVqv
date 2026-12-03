@@ -4,9 +4,11 @@ import { and, asc, count, desc, eq, gt, gte, inArray, isNotNull, isNull, lt, lte
 import { conversationFor, sendMessage } from "../channels";
 import { recordEvent } from "../events";
 import { absoluteUrl, addressOf, draftFollowUp, loadThread, pickSpreadSlots, propose, proposeAndSend, sendsAutomatically, type DraftPlan } from "../planner/agent";
-import { composeMessage, detailLabels, formatSlot, linkLabels, occupantLabels, occupantTemplates, reminderSubject, signature, templates, toLang, visitorLabel } from "../planner/language";
+import { composeMessage, detailLabels, formatSlot, linkLabels, occupantLabels, occupantTemplates, reminderSubject, signature, toLang, visitorLabel } from "../planner/language";
 import { messageOccupant, occupantAlertsAutomatic, occupantsWithAlerts, placeOf } from "../planner/occupants";
 import { availableSlots } from "../tools/booking";
+import { agencyMessageTexts } from "../tools/message-texts";
+import { messageBody } from "../planner/message-texts";
 import { AGENCY_TIMEZONE, startOfZonedDay } from "../time";
 import { runTool, type ToolContext } from "../tool";
 import { automationSettings, BOOKING_REMINDER_AFTER_DAYS, completionDue, followUpDue, LOOKBACK, nudgeDue, REMINDER_HOUR, REMINDER_MIN_NOTICE, reminderDue } from "./rules";
@@ -110,6 +112,7 @@ async function sendReminders(ctx: ToolContext, now: Date, autoSend: boolean) {
     orderBy: asc(appointments.startsAt),
   });
   const [agency] = await ctx.db.select({ name: organization.name }).from(organization).where(eq(organization.id, ctx.agencyId));
+  const messageTexts = await agencyMessageTexts(ctx);
   const outcomes: string[] = [];
 
   for (const apt of candidates) {
@@ -134,7 +137,7 @@ async function sendReminders(ctx: ToolContext, now: Date, autoSend: boolean) {
         const isValuation = apt.type === "valuation";
         const body = composeMessage({
           lang,
-          body: templates[isValuation ? "valuation_reminder" : "reminder"]![lang]({ name: contact.firstName ?? "", address: place, agentName }),
+          body: messageBody(messageTexts, isValuation ? "valuation_reminder" : "reminder", lang, { name: contact.firstName ?? "", address: place, agentName }),
           details: [
             { label: detailLabels.when[lang], value: formatSlot(apt.startsAt, lang) },
             { label: detailLabels.where[lang], value: apt.location ?? place },

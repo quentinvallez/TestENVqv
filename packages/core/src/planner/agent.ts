@@ -1,12 +1,14 @@
 import { and, asc, desc, eq, gt, inArray, ne, schema } from "@viewing/db";
 import { appOrigin } from "../app-url";
 import { bookingUrl } from "./booking-link";
-import type { ConversationCategory, Priority } from "@viewing/db/schema";
+import type { ConversationCategory, MessageTexts, Priority } from "@viewing/db/schema";
 import { z } from "zod";
 import { conversationFor, type WhatsAppTemplate } from "../channels";
 import { aiAvailable, AiUnavailableError, generateStructured } from "../ai/client";
 import { availableSlots } from "../tools/booking";
 import { decideProposal } from "../tools/proposals";
+import { agencyMessageTexts } from "../tools/message-texts";
+import { messageBody, ownMessageText } from "./message-texts";
 import { AGENCY_TIMEZONE } from "../time";
 import { recordEvent } from "../events";
 import { runTool, type ToolContext } from "../tool";
@@ -339,7 +341,15 @@ async function planFor(ctx: ToolContext, thread: Thread, t: Triage): Promise<Dra
   }
 }
 
-async function writeBody(thread: Thread, plan: DraftPlan, lang: Lang, useAi: boolean): Promise<{ body: string; by: "ai" | "template" }> {
+async function writeBody(thread: Thread, plan: DraftPlan, lang: Lang, useAi: boolean, texts: MessageTexts): Promise<{ body: string; by: "ai" | "template" }> {
+  const vars = {
+    name: thread.contact?.firstName ?? "",
+    address: plan.address || addressOf(thread.listing) || { nl: "het pand", fr: "le bien", en: "the property", de: "die Immobilie" }[lang],
+    agentName: thread.agent?.name ?? thread.agencyName,
+    other: plan.otherListing,
+  };
+  // The agency wrote its own text for this message (Settings → Client messages): that one, not the AI's.
+  if (ownMessageText(texts, plan.templateKey, lang)) return { body: messageBody(texts, plan.templateKey, lang, vars), by: "template" };
   if (useAi && aiAvailable()) {
     try {
       const { body } = await generateStructured({
@@ -363,18 +373,12 @@ async function writeBody(thread: Thread, plan: DraftPlan, lang: Lang, useAi: boo
       if (!(error instanceof AiUnavailableError)) console.error("Drafting failed, using template", error);
     }
   }
-  const body = templates[plan.templateKey]![lang]({
-    name: thread.contact?.firstName ?? "",
-    address: plan.address || addressOf(thread.listing) || { nl: "het pand", fr: "le bien", en: "the property", de: "die Immobilie" }[lang],
-    agentName: thread.agent?.name ?? thread.agencyName,
-    other: plan.otherListing,
-  });
-  return { body, by: "template" };
+  return { body: messageBody(texts, plan.templateKey, lang, vars), by: "template" };
 }
 
 export async function propose(ctx: ToolContext, thread: Thread, plan: DraftPlan, lang: Lang, reasoning: string, useAi: boolean, options: { fixedText?: boolean } = {}) {
   // Text that goes out without a human reading it first is the fixed template, never written by AI.
-  const { body, by } = await writeBody(thread, plan, lang, useAi && !options.fixedText);
+  const { body, by } = await writeBody(thread, plan, lang, useAi && !options.fixedText, await agencyMessageTexts(ctx));
   const text = composeMessage({
     lang,
     body,
