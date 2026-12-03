@@ -76,6 +76,8 @@ export type ChannelSettings = {
   gmailForwarding?: { code: string; link: string | null; account: string | null; receivedAt: string };
   /** Where the copy of a portal lead goes when the listing's agent has no email (or no listing was matched), e.g. info@agency.be. */
   leadCopyAddress?: string;
+  /** Who gets an email about each new valuation request (Settings → Valuation requests); empty: the agent of that area. */
+  valuationAlertAddresses?: string[];
 };
 
 /** Outcome of the last import of listings from the agency's website. */

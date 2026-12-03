@@ -19,6 +19,24 @@ export const requestStageMeta = {
   closed: { label: msg("Closed"), color: "#a1a1aa", hint: msg("No response, not interested or done") },
 } as const;
 
+/** Valuation requests (the free valuation on the website), apart from viewing requests. */
+export const valuationStageMeta = {
+  unconfirmed: { label: msg("Phone not confirmed"), color: "#a1a1aa" },
+  new: { label: msg("New"), color: "#3b82f6" },
+  visit_planned: { label: msg("Visit planned"), color: "#16a34a" },
+  visited: { label: msg("Visited"), color: "#06b6d4" },
+} as const;
+
+export const homeConditionLabel: Record<string, string> = {
+  to_renovate: msg("To renovate"),
+  good: msg("Good condition"),
+  renovated: msg("Renovated"),
+  new: msg("New build"),
+};
+export const kitchenLabel: Record<string, string> = { basic: msg("Basic kitchen"), standard: msg("Standard kitchen"), high_end: msg("High-end kitchen") };
+export const homeExtraLabel: Record<string, string> = { garage: msg("Garage"), garden: msg("Garden"), terrace: msg("Terrace"), pool: msg("Pool"), solar: msg("Solar panels") };
+export const sellPlansLabel: Record<string, string> = { sell_soon: msg("Wants to sell within 6 months"), sell_later: msg("Wants to sell later"), curious: msg("Just curious") };
+
 export const requestReasonLabel: Record<string, string> = {
   draft: msg("Waits for your OK"),
   not_delivered: msg("Our message didn't arrive"),

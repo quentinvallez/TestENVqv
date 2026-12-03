@@ -1,6 +1,6 @@
 import { REMINDER_HOUR, runTool, tools } from "@viewing/core";
 import { db, eq, schema } from "@viewing/db";
-import { BellRing, Lock, Maximize2, Palette, Play, Radio, ShieldCheck, Sparkles } from "lucide-react";
+import { BellRing, HousePlus, Lock, Maximize2, Palette, Play, Radio, ShieldCheck, Sparkles } from "lucide-react";
 import { ChannelMark } from "@/components/channel";
 import { SettingsTabs } from "@/components/settings-tabs";
 import { Button, PageHeader, Panel, Pill, StatusDot } from "@/components/ui";
@@ -22,6 +22,8 @@ import { BrandColour } from "../widget/brand-colour";
 import { WidgetSizePicker } from "../widget/widget-size";
 import { CopyText, WhatsAppCheckForm, WhatsAppForm } from "./channels";
 import { PortalLeads } from "./portal-leads";
+import { ValuationAlertsForm } from "./valuation-alerts";
+import { valuationAlertAddressesAction } from "../valuations/actions";
 import { getT } from "@/lib/i18n/server";
 import { msg } from "@/lib/i18n";
 
@@ -54,12 +56,13 @@ export default async function SettingsPage() {
   }
   const ctx = await getToolContext();
   const settings = await db.query.agencySettings.findFirst({ where: eq(schema.agencySettings.agencyId, agency.id) });
-  const [channels, automations, runs, retention, widget] = await Promise.all([
+  const [channels, automations, runs, retention, widget, valuationAlerts] = await Promise.all([
     runTool(tools.channelsStatus, ctx, {}),
     runTool(tools.getAutomationSettings, ctx, {}),
     runTool(tools.listAutomationRuns, ctx, { limit: 8 }),
     runTool(tools.previewRetention, ctx, {}),
     runTool(tools.getWidgetSettings, ctx, {}),
+    runTool(tools.getValuationAlertSettings, ctx, {}),
   ]);
   const { privacyUrl } = retention;
   const sendingMailboxes = channels.mailboxes.filter((m) => m.sends);
@@ -202,6 +205,19 @@ export default async function SettingsPage() {
           </section>
 
           <PortalLeads ctx={ctx} copies={automations.portalLeadCopies} />
+
+          <section id="valuations" className="scroll-mt-4">
+            <h2 className="mb-1 flex items-center gap-2 font-medium">
+              <HousePlus className="size-4 text-muted" />
+              {t("Valuation requests")}
+            </h2>
+            <p className="mb-2 max-w-xl text-muted">
+              {t("When an owner asks for a free valuation on your website and confirms their phone, these addresses get an email with the address, the home, the estimate and a link to the request. All requests are under Valuation requests in the menu.")}
+            </p>
+            <Panel className="p-4">
+              <ValuationAlertsForm action={valuationAlertAddressesAction} addresses={valuationAlerts.addresses} />
+            </Panel>
+          </section>
 
           <section id="colour" className="scroll-mt-4">
             <h2 className="mb-1 flex items-center gap-2 font-medium">

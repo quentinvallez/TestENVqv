@@ -65,12 +65,33 @@ describe.skipIf(!process.env.DATABASE_URL)("valuations", () => {
     expect(String(full!.draft!.input.body)).toContain("Geschatte waarde");
     expect(full!.draft!.input.offeredSlots).toHaveLength(3);
 
+    // Its own page, not the viewing requests board; the chosen addresses (none here: the area's agent) get an email.
+    const listed = (await runTool(tools.listValuations, ctx, {})).find((v) => v.id === saved!.id)!;
+    expect(listed).toMatchObject({ stage: "new", draft: { conversationId: conversation.id } });
+    const board = await runTool(tools.listRequests, ctx, {});
+    expect(board.items.some((i) => i.conversationId === conversation.id)).toBe(false);
+    const [alerted] = await db.select().from(schema.events).where(and(eq(schema.events.agencyId, agencyId), eq(schema.events.type, "valuation.alerted"), eq(schema.events.subjectId, saved!.id)));
+    expect(alerted?.data).toMatchObject({ recipients: 1, chosen: false });
+
     // The owner books a one-hour visit from the report.
     const { slots } = await runTool(tools.availableSlots, ctx, { agentId: saved!.agentId!, minutes: 60 });
     const visit = await runTool(tools.bookValuationVisit, client, { valuationToken: started.token, startsAt: slots[0]!.start });
     const [appointment] = await db.select().from(schema.appointments).where(and(eq(schema.appointments.id, visit.appointmentId)));
     expect(appointment!.type).toBe("valuation");
-    expect(appointment!.endsAt.getTime() - appointment!.startsAt.getTime()).toBe(60 * 60 * 1000);
+    expect(appointment!.endsAt.getTime() - appointment!.startsAt.getTime()).toBe(60 * 60 * 1000);    expect((await runTool(tools.getValuationRequest, ctx, { id: saved!.id }))!.stage).toBe("visit_planned");
+  });
+
+  it("emails the addresses the agency chose", async () => {
+    await runTool(tools.setValuationAlertAddresses, ctx, { addresses: ["Info@agency.be", "sales@agency.be", "info@agency.be"] });
+    expect((await runTool(tools.getValuationAlertSettings, ctx, {})).addresses).toEqual(["info@agency.be", "sales@agency.be"]);
+    const started = await request("2600", "0470 44 44 44");
+    const unconfirmed = await runTool(tools.getValuationRequest, ctx, { id: (await runTool(tools.getValuation, ctx, { token: started.token }))!.id });
+    expect(unconfirmed!.stage).toBe("unconfirmed");
+    await runTool(tools.verifyValuation, client, { token: started.token, code: started.demoCode!, useAi: false });
+    const [alerted] = await db.select().from(schema.events).where(and(eq(schema.events.agencyId, agencyId), eq(schema.events.type, "valuation.alerted"), eq(schema.events.subjectId, unconfirmed!.id)));
+    expect(alerted?.data).toMatchObject({ recipients: 2, chosen: true });
+    await runTool(tools.setValuationAlertAddresses, ctx, { addresses: [] });
+    expect((await runTool(tools.getValuationAlertSettings, ctx, {})).addresses).toEqual([]);
   });
 
   it("uses Statbel market data when the postcode has it", async () => {
