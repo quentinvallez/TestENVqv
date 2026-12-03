@@ -2,7 +2,7 @@
 
 import { getT } from "@/lib/i18n/server";
 
-import { leadStages, PreviewError, runTool, SlotUnavailableError, tools, zonedTime } from "@viewing/core";
+import { leadStages, PreviewError, runTool, SlotUnavailableError, tools, zonedTime, type CustomisableMessage } from "@viewing/core";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { BookingQuestion } from "@viewing/db/schema";
@@ -547,6 +547,25 @@ export async function saveBookingQuestionsAction(transaction: "sale" | "rent", q
     return { savedAt: Date.now(), ...saved };
   } catch (error) {
     if (error instanceof z.ZodError) return { error: error.issues[0]?.message ?? t("Check the questions.") };
+    throw error;
+  }
+}
+
+export type MessageTextState = { error?: string; savedAt?: number; own?: Partial<Record<"nl" | "fr" | "en" | "de", string>> } | undefined;
+
+/** Saves the agency's own text for one routine client message per language; `null` goes back to our text in every language. */
+export async function saveMessageTextAction(key: CustomisableMessage, texts: Partial<Record<"nl" | "fr" | "en" | "de", string>> | null): Promise<MessageTextState> {
+  const t = await getT();
+  await requireAdmin();
+  try {
+    const saved = await runTool(tools.updateMessageTexts, await getToolContext(), { key, texts });
+    revalidatePath("/settings/messages");
+    return { savedAt: Date.now(), own: saved.own };
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      const unknown = error.issues[0]?.message.match(/\{([^}]*)\}/)?.[1];
+      return { error: unknown !== undefined ? t("{placeholder} isn't a word we can fill in. Use {words}.", { placeholder: `{${unknown}}`, words: "{name}, {address}, {agent}" }) : t("Check the text.") };
+    }
     throw error;
   }
 }

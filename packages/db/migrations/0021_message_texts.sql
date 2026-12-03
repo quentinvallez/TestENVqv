@@ -1,0 +1,1 @@
+ALTER TABLE "agency_settings" ADD COLUMN "message_texts" jsonb DEFAULT '{}'::jsonb NOT NULL;

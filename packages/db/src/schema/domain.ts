@@ -182,6 +182,13 @@ export type AutomationSettings = {
  */
 export type Autonomy = Record<string, "suggest" | "act_and_notify" | "act">;
 
+/**
+ * The agency's own wording of routine client messages (Settings → Client
+ * messages), per message kind and language, with {name}, {address} and {agent}
+ * filled in for each client. A kind or language left out uses our text.
+ */
+export type MessageTexts = Partial<Record<string, Partial<Record<Language, string>>>>;
+
 export const agencySettings = pgTable("agency_settings", {
   agencyId: text()
     .primaryKey()
@@ -196,6 +203,7 @@ export const agencySettings = pgTable("agency_settings", {
   channels: jsonb().$type<ChannelSettings>().notNull().default({}),
   automations: jsonb().$type<AutomationSettings>().notNull().default({}),
   websiteSync: jsonb().$type<WebsiteSync>().notNull().default({}),
+  messageTexts: jsonb().$type<MessageTexts>().notNull().default({}),
   ...timestamps,
 });
 

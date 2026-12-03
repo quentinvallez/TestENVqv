@@ -148,6 +148,13 @@
       "when": 1795619964800,
       "tag": "0020_ui_language",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796320548622,
+      "tag": "0021_message_texts",
+      "breakpoints": true
     }
   ]
 }
