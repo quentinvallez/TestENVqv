@@ -48,6 +48,8 @@ export type BookingQuestion = {
   options?: { id: string; label: Localized }[];
 };
 
+export type WidgetSize = "small" | "medium" | "large";
+
 /** What widget.js shows on the agency's website besides the placeholders it fills. */
 export type WidgetSettings = {
   /** The agency's own booking questions per kind of listing. Unset = our default questions. */
@@ -56,6 +58,8 @@ export type WidgetSettings = {
   valuationLauncher?: boolean;
   /** Floating "book a viewing" button on listing pages found on the website, when the page has no placeholder. On unless turned off. */
   bookingLauncher?: boolean;
+  /** How big the widget shows on the agency's website: the floating button, its panel and the widget in the page. Unset = "medium". */
+  size?: WidgetSize;
   /** Where widget.js was last seen running: the install check at setup. */
   seen?: { firstAt: string; lastAt: string; url: string };
   /** The system the agency's site is built with, read from its home page at setup, for the install guide. */

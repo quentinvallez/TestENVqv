@@ -1,12 +1,23 @@
 import { embedFontFaces, embedLook, embedRootCss } from "@/lib/embed-look";
+import { toWidgetSize, widgetSizes } from "@/lib/widget-size";
 
 /**
  * Wraps a widget shown inside an agency's website: their colours and font
- * (read from their page by widget.js), a larger size, and a transparent page so
+ * (read from their page by widget.js), the size the agency chose, and a transparent page so
  * the site's own background shows through.
  */
-export function EmbedFrame({ query, savedBrand, children }: { query: Record<string, string | undefined>; savedBrand?: string | null; children: React.ReactNode }) {
-  const style = embedLook(query, savedBrand);
+export function EmbedFrame({
+  query,
+  savedBrand,
+  size,
+  children,
+}: {
+  query: Record<string, string | undefined>;
+  savedBrand?: string | null;
+  size?: string | null;
+  children: React.ReactNode;
+}) {
+  const style = { ...embedLook(query, savedBrand), zoom: widgetSizes[toWidgetSize(size)].zoom };
   return (
     <>
       {/* The iframe is transparent only when its page is, and its color-scheme matches the site's. */}

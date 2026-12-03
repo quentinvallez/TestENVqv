@@ -287,6 +287,13 @@ export async function importMissingListingAction(_state: MissingListingState, fo
   }
 }
 
+export async function setWidgetSizeAction(size: "small" | "medium" | "large") {
+  await requireAdmin();
+  await runTool(tools.updateWidgetSettings, await getToolContext(), { size });
+  revalidatePath("/settings");
+  revalidatePath("/widget");
+}
+
 export async function setBookingLauncherAction(on: boolean) {
   await requireAdmin();
   await runTool(tools.updateWidgetSettings, await getToolContext(), { bookingLauncher: on });

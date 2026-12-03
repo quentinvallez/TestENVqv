@@ -1,6 +1,6 @@
 import { REMINDER_HOUR, runTool, tools } from "@viewing/core";
 import { db, eq, schema } from "@viewing/db";
-import { BellRing, Lock, Palette, Play, Radio, ShieldCheck, Sparkles } from "lucide-react";
+import { BellRing, Lock, Maximize2, Palette, Play, Radio, ShieldCheck, Sparkles } from "lucide-react";
 import { ChannelMark } from "@/components/channel";
 import { SettingsTabs } from "@/components/settings-tabs";
 import { Button, PageHeader, Panel, Pill, StatusDot } from "@/components/ui";
@@ -15,9 +15,11 @@ import {
   setBrandColourAction,
   setNudgeDaysAction,
   setRetentionAction,
+  setWidgetSizeAction,
   updateAutomationsAction,
 } from "../actions";
 import { BrandColour } from "../widget/brand-colour";
+import { WidgetSizePicker } from "../widget/widget-size";
 import { CopyText, WhatsAppCheckForm, WhatsAppForm } from "./channels";
 import { PortalLeads } from "./portal-leads";
 import { getT } from "@/lib/i18n/server";
@@ -217,6 +219,17 @@ export default async function SettingsPage() {
                 canEdit={isAdmin}
                 save={setBrandColourAction}
               />
+            </Panel>
+          </section>
+
+          <section id="widget-size" className="scroll-mt-4">
+            <h2 className="mb-1 flex items-center gap-2 font-medium">
+              <Maximize2 className="size-4 text-muted" />
+              {t("Widget size")}
+            </h2>
+            <p className="mb-2 max-w-xl text-muted">{t("How big the booking and valuation widgets show on your website: the floating button, its panel and the widget in your pages.")}</p>
+            <Panel className="p-4">
+              <WidgetSizePicker current={widget.size} colour={widget.brandColor} canEdit={isAdmin} save={setWidgetSizeAction} />
             </Panel>
           </section>
 

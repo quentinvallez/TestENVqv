@@ -26,6 +26,7 @@ export async function bookableListing(listingId: string) {
       listing: schema.listings,
       agencyName: schema.organization.name,
       branding: schema.agencySettings.branding,
+      widgetSize: sql<schema.WidgetSize | null>`${schema.agencySettings.widget}->>'size'`,
     })
     .from(schema.listings)
     .innerJoin(schema.organization, eq(schema.organization.id, schema.listings.agencyId))
@@ -55,7 +56,12 @@ export async function appointmentByManageToken(token: string) {
 
 export async function publicAgency(agencyId: string) {
   const [row] = await db
-    .select({ id: schema.organization.id, name: schema.organization.name, branding: schema.agencySettings.branding })
+    .select({
+      id: schema.organization.id,
+      name: schema.organization.name,
+      branding: schema.agencySettings.branding,
+      widgetSize: sql<schema.WidgetSize | null>`${schema.agencySettings.widget}->>'size'`,
+    })
     .from(schema.organization)
     .leftJoin(schema.agencySettings, eq(schema.agencySettings.agencyId, schema.organization.id))
     .where(eq(schema.organization.id, agencyId));
@@ -108,6 +114,7 @@ export async function widgetConfig(agencyId: string) {
     brand: row.branding?.primaryColor ?? null,
     valuationLauncher: row.widget?.valuationLauncher ?? true,
     bookingLauncher: row.widget?.bookingLauncher ?? true,
+    size: row.widget?.size ?? "medium",
   };
 }
 
