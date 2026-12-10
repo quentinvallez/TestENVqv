@@ -7,7 +7,7 @@ import { draftOffMarketNotices } from "../planner/off-market";
 import { defineTool, type ToolContext } from "../tool";
 import { badgeFromImage, extractWithAi, mergeExtraction } from "../website/ai";
 import { openBrowser } from "../website/browser";
-import { continueDiscovery, newDiscovery, onlyBrowserLeft, type DiscoveryHooks, type DiscoveryState } from "../website/discover";
+import { continueDiscovery, newDiscovery, onlyBrowserLeft, skippedByProfile, type DiscoveryHooks, type DiscoveryState } from "../website/discover";
 import {
   extractListing,
   withShownAgent,
@@ -325,14 +325,29 @@ async function completeAgent(ctx: ToolContext, agentId: string, listing: Extract
   await ctx.db.update(agents).set(changes).where(and(eq(agents.agencyId, ctx.agencyId), eq(agents.id, agentId))).catch(() => undefined);
 }
 
+/**
+ * A page the import profile says to leave out: not a listing any more. Its listing is archived without a message to
+ * anyone, since the site itself didn't change.
+ */
+async function skipPage(ctx: ToolContext, page: Pick<PageRow, "id" | "listingId">, now: Date) {
+  await ctx.db.update(websitePages).set({ kind: "other", lastCheckedAt: now, lastError: "Left out by the import profile" }).where(eq(websitePages.id, page.id));
+  if (!page.listingId) return;
+  const [archived] = await ctx.db
+    .update(listings)
+    .set({ status: "archived" })
+    .where(and(eq(listings.agencyId, ctx.agencyId), eq(listings.id, page.listingId), inArray(listings.status, ["draft", "active", "under_offer"])))
+    .returning({ id: listings.id, reference: listings.reference });
+  if (archived) await recordEvent(ctx, { type: "listing.skipped_by_profile", subjectType: "listing", subjectId: archived.id, data: { reference: archived.reference } });
+}
+
 /** Marks a listing page found outside any overview (the home page, a sitemap) in this search. */
 const ELSEWHERE = "*";
 
 /** The search's findings go into website_pages, each page marked with the overviews that show it. */
-function foundPages(ctx: ToolContext, reader: SiteReader, onBlocked: (count: number) => void): DiscoveryHooks {
+function foundPages(ctx: ToolContext, reader: SiteReader, onBlocked: (count: number) => void, skip: string[] = []): DiscoveryHooks {
   return {
     async found(urls, root, badges) {
-      const unique = [...new Set(urls)];
+      const unique = [...new Set(urls)].filter((url) => !skippedByProfile(url, skip));
       const allowed = unique.filter((url) => reader.robots.allowed(url));
       onBlocked(unique.length - allowed.length);
       if (!allowed.length) return { newToOverview: 0, newToSite: 0 };
@@ -409,6 +424,7 @@ export const importWebsiteListings = defineTool({
     // goes on over runs until it is done; a new one starts when nothing is waiting, or after a day.
     const reader = await SiteReader.open(site);
     const previous = settings?.websiteSync ?? {};
+    const profile = settings?.importProfile ?? {};
     const [{ count: waiting } = { count: 0 }] = await ctx.db
       .select({ count: sql<number>`count(*)::int` })
       .from(websitePages)
@@ -418,7 +434,7 @@ export const importWebsiteListings = defineTool({
     const badgeImages = siteChanged ? {} : (previous.badgeImages ?? {});
     let state: DiscoveryState | null = searching ? { discovery: previous.discovery!, overviews: previous.overviews ?? [], badgeImages } : null;
     if (!state && (siteChanged || waiting === 0 || !recentlyDiscovered)) {
-      state = { ...newDiscovery(site), badgeImages };
+      state = { ...newDiscovery(site, new Date(), profile.overviews), badgeImages };
       // Which overview shows which page is counted again in each search.
       await ctx.db.update(websitePages).set({ foundOn: [] }).where(eq(websitePages.agencyId, ctx.agencyId));
     }
@@ -429,10 +445,21 @@ export const importWebsiteListings = defineTool({
       try {
         // The browser reads at the end of a search get the whole run: scrolling a long list takes a while.
         const until = onlyBrowserLeft(state) ? deadline - 5_000 : started + ((deadline - started) * 2) / 3;
-        discoveryError = (await continueDiscovery(reader, state, foundPages(ctx, reader, (n) => (blockedLinks += n)), until, browser?.render)).error;
+        discoveryError = (
+          await continueDiscovery(reader, state, foundPages(ctx, reader, (n) => (blockedLinks += n), profile.skip), until, browser?.render, { alwaysBrowser: profile.browser })
+        ).error;
       } finally {
         await browser?.close();
       }
+    }
+
+    // Pages the import profile now leaves out, found before it said so.
+    if (profile.skip?.length) {
+      const known = await ctx.db
+        .select({ id: websitePages.id, url: websitePages.url, listingId: websitePages.listingId })
+        .from(websitePages)
+        .where(and(eq(websitePages.agencyId, ctx.agencyId), inArray(websitePages.kind, ["pending", "listing", "error"])));
+      for (const page of known) if (skippedByProfile(page.url, profile.skip)) await skipPage(ctx, page, new Date());
     }
 
     const now = Date.now();
@@ -533,6 +560,7 @@ export const importWebsitePage = defineTool({
     const site = settings?.websiteUrl;
     const url = normalizeUrl(input.url);
     if (!site || !url || !sameSite(url, site)) return { status: "skipped" as const, reason: "not on the agency's website" };
+    if (skippedByProfile(url, settings?.importProfile.skip)) return { status: "skipped" as const, reason: "left out by the import profile" };
     const [inserted] = await ctx.db.insert(websitePages).values({ agencyId: ctx.agencyId, url }).onConflictDoNothing().returning();
     const page = inserted ?? (await ctx.db.select().from(websitePages).where(and(eq(websitePages.agencyId, ctx.agencyId), eq(websitePages.url, url))))[0]!;
     if (!input.force && !inserted && page.lastCheckedAt && Date.now() - page.lastCheckedAt.getTime() < RECHECK_VISIT) return { status: "skipped" as const, reason: "read recently" };
@@ -543,6 +571,50 @@ export const importWebsitePage = defineTool({
     const outcome = await processPage(ctx, await SiteReader.open(site), page, await team(ctx), input.useAi);
     const [after] = await ctx.db.select({ listingId: websitePages.listingId }).from(websitePages).where(eq(websitePages.id, page.id));
     return { status: outcome, listingId: after?.listingId ?? null };
+  },
+});
+
+const profileAddress = z.string().trim().min(1).max(300);
+
+export const updateImportProfile = defineTool({
+  name: "website_update_import_profile",
+  description:
+    "How the agency's website is read, on top of the general rules (set by the Unbird team): extra overview pages to search, texts in addresses of pages that are never listings, and reading every overview with a browser too. Applies from the next search; restart the search to use it now.",
+  mutates: true,
+  input: z.object({
+    overviews: z.array(profileAddress).max(20).optional(),
+    skip: z.array(profileAddress).max(30).optional(),
+    browser: z.boolean().optional(),
+  }),
+  run: async (ctx, input) => {
+    const settings = await settingsRow(ctx);
+    const site = settings?.websiteUrl;
+    const overviews = input.overviews?.map((value) => websiteFromInput(value));
+    if (overviews?.some((url) => !url || !site || !sameSite(url, site))) throw new Error("Overview pages must be addresses on the agency's own website.");
+    const importProfile = {
+      ...settings?.importProfile,
+      ...(overviews ? { overviews: [...new Set(overviews as string[])] } : {}),
+      ...(input.skip ? { skip: [...new Set(input.skip)] } : {}),
+      ...(input.browser !== undefined ? { browser: input.browser } : {}),
+    };
+    await ctx.db.insert(agencySettings).values({ agencyId: ctx.agencyId, importProfile }).onConflictDoUpdate({ target: agencySettings.agencyId, set: { importProfile } });
+    await recordEvent(ctx, { type: "website.import_profile_updated", subjectType: "agency", subjectId: ctx.agencyId, data: importProfile });
+    return importProfile;
+  },
+});
+
+export const restartWebsiteSearch = defineTool({
+  name: "website_restart_search",
+  description: "Start the search of the agency's website for listing pages again from the home page at the next import run, instead of continuing or waiting a day.",
+  mutates: true,
+  input: z.object({}),
+  run: async (ctx) => {
+    const settings = await settingsRow(ctx);
+    if (!settings?.websiteUrl) throw new Error("Set the agency's website address first");
+    const { discovery: _d, discoveredAt: _a, ...rest } = settings.websiteSync;
+    await ctx.db.update(agencySettings).set({ websiteSync: rest }).where(eq(agencySettings.agencyId, ctx.agencyId));
+    await recordEvent(ctx, { type: "website.search_restarted", subjectType: "agency", subjectId: ctx.agencyId });
+    return { restarted: true };
   },
 });
 

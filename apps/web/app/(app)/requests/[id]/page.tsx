@@ -51,7 +51,8 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
   const conversations = (await Promise.all(conversationIds.map((conversationId) => runTool(tools.getConversation, ctx, { conversationId })))).filter(
     (c): c is Conversation => Boolean(c),
   );
-  for (const c of conversations) if (c.unread) await runTool(tools.updateConversation, ctx, { conversationId: c.id, unread: false });
+  // Looking along (Unbird team, read-only) leaves them unread for the agency.
+  if (!ctx.readOnly) for (const c of conversations) if (c.unread) await runTool(tools.updateConversation, ctx, { conversationId: c.id, unread: false });
   // Only drafts of our own messages; answers to what clients write are given from the agent's own mailbox.
   const withDraft = conversations.find((c) => c.draft && ownMessageDraft(c.draft));
   const name = item.contact?.name ?? t("Unknown");

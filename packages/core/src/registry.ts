@@ -20,7 +20,8 @@ import { channelsStatus, checkWhatsApp, connectCalendar, connectWhatsApp, discon
 import { getAutomationSettings, listAutomationRuns, markAttendance, runAutomationsNow, updateAutomationSettings } from "./tools/automations";
 import { approveSignup, claimSignup, declineSignup, finishSignup, listSignups, releaseSignup, requestSignup } from "./tools/signups";
 import { createWidgetPreview, deleteWidgetPreview, listWidgetPreviews, noteWidgetPreview } from "./tools/previews";
-import { importWebsiteListings, importWebsitePage, websiteImportStatus } from "./tools/website";
+import { importWebsiteListings, importWebsitePage, restartWebsiteSearch, updateImportProfile, websiteImportStatus } from "./tools/website";
+import { getClient, listClients, lookAlong, updateClient } from "./tools/platform";
 import { cancelOpenHouse, listOpenHouses, planOpenHouse } from "./tools/open-houses";
 import { addListingOccupant, getOccupantPage, listListingOccupants, reportOccupantProblem, requestViewing, setListingAccess, setOccupantAvailability, updateListingOccupant } from "./tools/occupants";
 import type { Tool } from "./tool";
@@ -29,6 +30,12 @@ import type { Tool } from "./tool";
 import { eraseContact, exportContact, previewRetention } from "./tools/privacy";
 import { getAgentLogin, getMyAgent, linkAgentLogin, listTeamNotConnected, sendInvitationEmail, sendPasswordReset, unlinkAgentLogin } from "./tools/team";
 export const tools = {
+  listClients,
+  getClient,
+  updateClient,
+  lookAlong,
+  updateImportProfile,
+  restartWebsiteSearch,
   listListings,
   getWidgetSettings,
   updateWidgetSettings,

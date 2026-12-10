@@ -6,7 +6,18 @@ export type ToolContext = {
   db: Database | Transaction;
   agencyId: string;
   actor: { type: ActorType; id: string | null };
+  /**
+   * The Unbird team looking along in an agency's back office (client back office → "Look along"):
+   * every tool that changes something is refused.
+   */
+  readOnly?: boolean;
 };
+
+export class ReadOnlyError extends Error {
+  constructor() {
+    super("You are looking along in read-only mode: nothing can be changed here.");
+  }
+}
 
 export type Tool<I extends z.ZodType = z.ZodType, O = unknown> = {
   name: string;
@@ -30,6 +41,7 @@ export async function runTool<I extends z.ZodType, O>(
   ctx: ToolContext,
   input: z.input<I>,
 ): Promise<O> {
+  if (ctx.readOnly && tool.mutates) throw new ReadOnlyError();
   return tool.run(ctx, tool.input.parse(input));
 }
 
