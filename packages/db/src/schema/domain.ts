@@ -206,6 +206,26 @@ export const agencySettings = pgTable("agency_settings", {
   automations: jsonb().$type<AutomationSettings>().notNull().default({}),
   websiteSync: jsonb().$type<WebsiteSync>().notNull().default({}),
   messageTexts: jsonb().$type<MessageTexts>().notNull().default({}),
+  /** Our own fixes for reading this agency's website, set by the Unbird team (not shown to the agency). */
+  importProfile: jsonb().$type<ImportProfile>().notNull().default({}),
+  ...timestamps,
+});
+
+/**
+ * Unbird's own record of a client agency, kept by the platform team in the
+ * client back office (/platform): never shown to the agency itself.
+ */
+export const agencyAccounts = pgTable("agency_accounts", {
+  agencyId: text()
+    .primaryKey()
+    .references(() => organization.id, { onDelete: "cascade" }),
+  status: text().$type<AccountStatus>().notNull().default("trial"),
+  /** Internal notes by the Unbird team. */
+  notes: text(),
+  /** "early" gets new features before the other offices. */
+  releaseGroup: text().$type<ReleaseGroup>().notNull().default("standard"),
+  /** A feature turned on or off for this office only, overriding its release group. */
+  features: jsonb().$type<Record<string, boolean>>().notNull().default({}),
   ...timestamps,
 });
 
@@ -224,6 +244,24 @@ export const offices = pgTable(
   },
   (t) => [index().on(t.agencyId)],
 );
+
+export type AccountStatus = "trial" | "pilot" | "paying" | "paused" | "stopped";
+export type ReleaseGroup = "early" | "standard";
+
+/**
+ * How we read one agency's website, on top of the general rules: extra
+ * overview pages to start from, addresses to leave out, and always reading the
+ * overviews with a browser. Set by the Unbird team, so a site is fixed
+ * without a release.
+ */
+export type ImportProfile = {
+  /** Overview pages (for sale, for rent…) to search besides the ones linked from the home page. */
+  overviews?: string[];
+  /** Pages whose address contains one of these texts are never taken as listings ("/verkocht", "?archive"). */
+  skip?: string[];
+  /** Read every overview with a browser too, not only the ones that fall short. */
+  browser?: boolean;
+};
 
 /** A real estate agent. May exist before they have a login (userId null). */
 export const agents = pgTable(

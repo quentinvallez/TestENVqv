@@ -8,11 +8,11 @@ import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n/client";
 import { LanguagePicker } from "./language-picker";
-import { navItemActive, navSections } from "./nav";
+import { menuSections, navItemActive } from "./nav";
 import { openCommandMenu } from "./command-menu";
 import { UnbirdMark } from "./unbird-logo";
 
-export function Sidebar({ agencyName, userName, myAgentId }: { agencyName: string; userName: string; myAgentId: string | null }) {
+export function Sidebar({ agencyName, userName, myAgentId, platform = false }: { agencyName: string; userName: string; myAgentId: string | null; platform?: boolean }) {
   const pathname = usePathname();
   const router = useRouter();
   const t = useT();
@@ -38,7 +38,7 @@ export function Sidebar({ agencyName, userName, myAgentId }: { agencyName: strin
       </button>
 
       <nav className="flex flex-1 flex-col gap-4 overflow-y-auto">
-        {navSections.map((section, i) => (
+        {menuSections(platform).map((section, i) => (
           <div key={i} className="flex flex-col gap-px">
             {section.title && <div className="px-2 pb-1 text-[11px] font-medium text-faint">{t(section.title)}</div>}
             {section.items.map((item) => (

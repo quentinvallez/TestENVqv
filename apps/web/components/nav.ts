@@ -1,4 +1,4 @@
-import { Building2, CalendarDays, ClipboardList, HousePlus, LayoutGrid, Settings, UserRound, Users, type LucideIcon } from "lucide-react";
+import { Briefcase, Building2, CalendarDays, ClipboardList, HousePlus, LayoutGrid, Settings, UserRound, Users, type LucideIcon } from "lucide-react";
 import { msg } from "@/lib/i18n";
 
 /** `also`: other pages that belong to this entry (highlighted with it). */
@@ -30,6 +30,14 @@ export const navSections: { title?: string; items: NavItem[] }[] = [
     items: [{ href: "/settings", label: msg("Settings"), icon: Settings, also: ["/widget"] }],
   },
 ];
+
+/** Only for the Unbird team (admins of the platform agency): the client back office. Agencies never see it. */
+export const platformNavItem: NavItem = { href: "/platform", label: msg("Clients"), icon: Briefcase, also: ["/signups"] };
+
+/** The menu, with "Clients" at the end for the Unbird team. */
+export function menuSections(platform: boolean) {
+  return platform ? [...navSections, { title: msg("Unbird"), items: [platformNavItem] }] : navSections;
+}
 
 export function navItemActive(item: Pick<NavItem, "href" | "also">, pathname: string) {
   if (item.href === "/") return pathname === "/";

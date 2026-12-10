@@ -2,18 +2,13 @@
 import { getT } from "@/lib/i18n/server";
 
 import { runTool, SignupError, tools } from "@viewing/core";
-import { platformAgencyId } from "@viewing/core/public";
 import { revalidatePath } from "next/cache";
-import { getToolContext, requireAdmin } from "@/lib/context";
+import { getPlatformContext } from "@/lib/context";
 
 export type DecisionState = { message?: string; link?: string; error?: string } | undefined;
 
 /** Only admins of our own agency in the platform decide on workspace requests. */
-async function deciderContext() {
-  const { agency } = await requireAdmin();
-  if (agency.id !== platformAgencyId()) throw new Error("Only the platform team decides on workspace requests.");
-  return getToolContext();
-}
+const deciderContext = getPlatformContext;
 
 export async function approveSignupAction(requestId: string, _: DecisionState): Promise<DecisionState> {
   const t = await getT();

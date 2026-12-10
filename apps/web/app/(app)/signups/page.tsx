@@ -1,9 +1,8 @@
-import { notFound } from "next/navigation";
 import { runTool, tools } from "@viewing/core";
-import { platformAgencyId } from "@viewing/core/public";
 import { UserPlus } from "lucide-react";
 import { EmptyState, PageHeader, Panel, StatusDot } from "@/components/ui";
-import { getSession, getToolContext } from "@/lib/context";
+import { getPlatformContext } from "@/lib/context";
+import { PlatformTabs } from "@/components/platform-tabs";
 import { formatDateTime, formatRelative } from "@/lib/format";
 import { approveSignupAction, declineSignupAction } from "./actions";
 import { Decision } from "./decision";
@@ -20,9 +19,7 @@ const statusLabel = {
 /** Workspace requests from agencies (internal, no menu entry): approve or decline each one. */
 export default async function SignupsPage() {
   const t = await getT();
-  const { agency, isAdmin } = await getSession();
-  if (!isAdmin || agency.id !== platformAgencyId()) notFound();
-  const requests = await runTool(tools.listSignups, await getToolContext(), {});
+  const requests = await runTool(tools.listSignups, await getPlatformContext(), {});
   const now = new Date();
   const host = (site: string) => new URL(site).hostname.replace(/^www\./, "");
 
@@ -41,7 +38,8 @@ export default async function SignupsPage() {
 
   return (
     <>
-      <PageHeader crumbs={[{ label: t("Workspace requests") }]} />
+      <PageHeader crumbs={[{ label: t("Clients"), href: "/platform" }, { label: t("Workspace requests") }]} />
+      <PlatformTabs active="requests" />
       <div className="flex-1 overflow-y-auto">
         <div className="mx-auto max-w-[960px] px-5 py-6">
           <h1 className="text-[18px] font-semibold tracking-tight">{t("Agencies asking for a workspace")}</h1>

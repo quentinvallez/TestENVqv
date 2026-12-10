@@ -26,3 +26,6 @@ export { icsCalendar, type IcsEvent } from "./planner/ics";
 export { demoSlots } from "./planner/demo-slots";
 export { PreviewError } from "./website/preview";
 export { SignupError, SIGNUP_LINK_DAYS } from "./tools/signups";
+export { clientContext, isPlatformAdmin, PlatformError, type PlatformClient } from "./tools/platform";
+export { featureList, featureOn, hasFeature, type Feature } from "./features";
+export { PRICE_PER_AGENT, TRIAL_DAYS, type ClientFlag } from "./planner/client-health";
