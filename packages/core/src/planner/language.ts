@@ -40,12 +40,10 @@ export function composeMessage(options: {
 
 export const linkLabels = {
   book: { nl: "Kies zelf een moment", fr: "Choisissez votre moment", en: "Pick a time yourself", de: "Wählen Sie selbst einen Termin" },
-  report: { nl: "Uw rapport en een moment kiezen", fr: "Votre rapport et choisir un moment", en: "Your report and pick a time", de: "Ihr Bericht und Termin wählen" },
   change: { nl: "Uw bezoek verplaatsen", fr: "Modifier votre visite", en: "Change your viewing", de: "Ihre Besichtigung ändern" },
 } satisfies Record<string, Record<Lang, string>>;
 
 export const detailLabels = {
-  estimate: { nl: "Geschatte waarde", fr: "Valeur estimée", en: "Estimated value", de: "Geschätzter Wert" },
   when: { nl: "Wanneer", fr: "Quand", en: "When", de: "Wann" },
   where: { nl: "Waar", fr: "Où", en: "Where", de: "Wo" },
   with: { nl: "Met", fr: "Avec", en: "With", de: "Mit" },
@@ -119,10 +117,10 @@ export const templates: Record<string, Record<Lang, (v: Vars) => string>> = {
     de: (v) => `Guten Tag ${v.name},\n\nSie haben sich kürzlich für ${v.address} interessiert. Vielleicht sind diese Immobilien auch etwas für Sie:`,
   },
   valuation_follow_up: {
-    nl: (v) => `Beste ${v.name},\n\nBedankt voor uw schattingsaanvraag voor ${v.address}. Een online schatting blijft een indicatie: wilt u een gratis en vrijblijvende waardebepaling ter plaatse? ${v.agentName} komt graag langs op een van deze momenten:`,
-    fr: (v) => `Bonjour ${v.name},\n\nMerci pour votre demande d'estimation pour ${v.address}. Une estimation en ligne reste indicative : souhaitez-vous une évaluation gratuite et sans engagement sur place ? ${v.agentName} passera volontiers à l'un de ces moments :`,
-    en: (v) => `Dear ${v.name},\n\nThank you for requesting an estimate for ${v.address}. An online estimate is only indicative: would you like a free, no-obligation valuation on site? ${v.agentName} would be happy to come by at one of these times:`,
-    de: (v) => `Guten Tag ${v.name},\n\nVielen Dank für Ihre Bewertungsanfrage für ${v.address}. Eine Online-Schätzung bleibt ein Richtwert: Möchten Sie eine kostenlose und unverbindliche Bewertung vor Ort? ${v.agentName} kommt gerne zu einem dieser Termine vorbei:`,
+    nl: (v) => `Beste ${v.name},\n\nBedankt voor uw aanvraag voor een gratis schatting van ${v.address}. ${v.agentName} komt graag vrijblijvend langs om uw woning ter plaatse te bekijken, op een van deze momenten:`,
+    fr: (v) => `Bonjour ${v.name},\n\nMerci pour votre demande d'estimation gratuite de ${v.address}. ${v.agentName} passera volontiers, sans engagement, pour découvrir votre bien sur place, à l'un de ces moments :`,
+    en: (v) => `Dear ${v.name},\n\nThank you for asking for a free valuation of ${v.address}. ${v.agentName} would be happy to come by, with no obligation, to see your home on site at one of these times:`,
+    de: (v) => `Guten Tag ${v.name},\n\nVielen Dank für Ihre Anfrage einer kostenlosen Bewertung von ${v.address}. ${v.agentName} kommt gerne unverbindlich vorbei, um sich Ihre Immobilie vor Ort anzusehen, zu einem dieser Termine:`,
   },
   valuation_visit_confirmation: {
     nl: (v) => `Beste ${v.name},\n\nBedankt! Uw gratis waardebepaling is bevestigd. ${v.agentName} komt langs in ${v.address} en bekijkt samen met u de woning en de markt.`,

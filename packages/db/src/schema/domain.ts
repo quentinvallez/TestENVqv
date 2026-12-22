@@ -329,7 +329,7 @@ export const listings = pgTable(
     websiteUrl: text(),
     // External references such as { immoweb: "11223344" }, used to match portal leads.
     portalRefs: jsonb().$type<Record<string, string>>().notNull().default({}),
-    // For sold or rented listings: when, and the final price, used as comparables in valuations.
+    // For sold or rented listings: when, and the final price.
     soldAt: timestamp({ withTimezone: true }),
     soldPrice: integer(),
     access: text().$type<ListingAccess>().notNull().default("agent"),
@@ -661,19 +661,7 @@ export type ValuationAnswers = {
   plans?: "sell_soon" | "sell_later" | "curious";
 };
 
-export type ValuationResult = {
-  low: number;
-  high: number;
-  point: number;
-  confidence: "high" | "medium" | "low";
-  method: "market_and_comparables" | "market" | "comparables";
-  /** Statbel figures used; `period` like "Q3 2025 – Q2 2026" for the last four quarters. */
-  marketMedian?: { municipality: string; propertyType: string; year: number; period?: string; median: number; transactions: number };
-  adjustments: { key: string; factor: number }[];
-  comparables: { street: string; city: string; propertyType: string; livingArea: number | null; price: number; soldAt: string }[];
-};
-
-/** A home valuation requested through the website widget; becomes a seller lead once the phone is verified. */
+/** A free valuation (a visit by the agent) requested through the website widget; becomes a seller lead once the phone is verified. We never compute an amount. */
 export const valuations = pgTable(
   "valuations",
   {
@@ -698,7 +686,6 @@ export const valuations = pgTable(
     verificationCode: text().notNull(),
     verificationMethod: text().$type<"whatsapp" | "sms" | "demo">(),
     verifiedAt: timestamp({ withTimezone: true }),
-    result: jsonb().$type<ValuationResult>(),
     ...timestamps,
   },
   (t) => [index().on(t.agencyId, t.createdAt)],

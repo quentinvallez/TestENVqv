@@ -99,9 +99,9 @@ export default async function WidgetPage({ searchParams }: { searchParams: Promi
               <Panel className="h-full p-4 transition-colors group-hover:border-line-strong">
                 <div className="flex items-center gap-2 font-medium">
                   <ExternalLink className="size-4 text-muted" />
-                  {t("Home valuation")}
+                  {t("Free valuation")}
                 </div>
-                <p className="mt-1 text-muted">{t("Owners estimate their home; you get a verified seller lead and a drafted reply to approve.")}</p>
+                <p className="mt-1 text-muted">{t("Owners ask for a free valuation visit; you get a verified seller lead and a drafted reply to approve.")}</p>
               </Panel>
             </Link>
             {first && (

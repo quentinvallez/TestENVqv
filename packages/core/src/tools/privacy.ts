@@ -100,7 +100,6 @@ export const exportContact = defineTool({
         email: v.email,
         phone: v.phone,
         verifiedAt: v.verifiedAt,
-        estimate: v.result ? { low: v.result.low, high: v.result.high } : null,
         createdAt: v.createdAt,
       })),
       homes: occupantRows.map((o) => ({ role: o.role, listing: o.listing })),

@@ -1,13 +1,12 @@
 import { and, eq, schema } from "@viewing/db";
-import type { ValuationAnswers, ValuationResult } from "@viewing/db/schema";
+import type { ValuationAnswers } from "@viewing/db/schema";
 import { emailAgent } from "../channels";
 import { recordEvent } from "../events";
 import type { ToolContext } from "../tool";
 import { toLang, type Lang } from "./language";
 
 /*
- * A new valuation request (the owner confirmed their phone, so the estimate is
- * shown) is emailed to the addresses the agency chose in Settings → Valuation
+ * A new valuation request (the owner confirmed their phone) is emailed to the addresses the agency chose in Settings → Valuation
  * requests (`channels.valuationAlertAddresses`), else to the agent of that area.
  * Fixed text in the agency's language, no AI. Never fails the valuation itself.
  */
@@ -29,13 +28,6 @@ const words = {
   where: { nl: "Adres", fr: "Adresse", en: "Address", de: "Adresse" },
   home: { nl: "Woning", fr: "Bien", en: "Home", de: "Immobilie" },
   plans: { nl: "Verkoopplannen", fr: "Projet de vente", en: "Plans to sell", de: "Verkaufspläne" },
-  estimate: { nl: "Online schatting", fr: "Estimation en ligne", en: "Online estimate", de: "Online-Bewertung" },
-  noEstimate: {
-    nl: "geen online schatting (te weinig marktgegevens)",
-    fr: "pas d'estimation en ligne (trop peu de données de marché)",
-    en: "no online estimate (not enough market data)",
-    de: "keine Online-Bewertung (zu wenige Marktdaten)",
-  },
   agent: { nl: "Makelaar in die buurt", fr: "Agent de la région", en: "Agent for that area", de: "Makler in der Gegend" },
   next: {
     nl: "In de app staat een bericht klaar dat een gratis schattingsbezoek aanbiedt, met vrije momenten. Het vertrekt na jullie OK.",
@@ -83,8 +75,6 @@ const rooms = {
   built: { nl: "bouwjaar", fr: "construit en", en: "built", de: "Baujahr" },
 };
 
-const euro = (n: number) => new Intl.NumberFormat("nl-BE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(n);
-
 /** One line describing the home, e.g. "Huis · 160 m² · grond 450 m² · 3 slaapkamers · …". Pure. */
 export function describeHome(a: ValuationAnswers, lang: Lang) {
   return [
@@ -108,7 +98,6 @@ export function valuationAlertText(input: {
   owner: { name: string | null; email: string | null; phone: string };
   place: string;
   answers: ValuationAnswers;
-  result: Pick<ValuationResult, "low" | "high"> | null;
   agentName: string | null;
   link: string;
 }) {
@@ -121,7 +110,6 @@ export function valuationAlertText(input: {
       `${words.where[lang]}: ${input.place}`,
       `${words.home[lang]}: ${describeHome(input.answers, lang)}`,
       input.answers.plans && `${words.plans[lang]}: ${plansText[input.answers.plans][lang]}`,
-      `${words.estimate[lang]}: ${input.result ? `${euro(input.result.low)} – ${euro(input.result.high)}` : words.noEstimate[lang]}`,
       input.agentName && `${words.agent[lang]}: ${input.agentName}`,
     ]
       .filter(Boolean)
@@ -154,7 +142,6 @@ export async function alertValuationRequest(ctx: ToolContext, valuationId: strin
       owner: { name: valuation.firstName, email: valuation.email, phone: valuation.phone },
       place: [[valuation.street, valuation.houseNumber].filter(Boolean).join(" "), `${valuation.postcode} ${valuation.city}`].join(", "),
       answers: valuation.answers,
-      result: valuation.result,
       agentName: agent?.name ?? null,
       link: absoluteUrl(`/valuations/${valuation.id}`),
     });

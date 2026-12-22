@@ -96,9 +96,8 @@ AI-native platform for Belgian real estate agencies. Read README.md for the arch
 
 ## Valuations and recommendations
 
-- The estimate is computed by `packages/core/src/valuation/model.ts` (pure, tested): Statbel municipality median × adjustments, blended with the agency's own sales nearby. AI never produces the amounts.
-- Reference data (`market_prices`, `postcodes`) is shared by all agencies and filled by `packages/db/src/import`; see docs/data-import.md.
+- We never put an amount on a home (owner's request, December 2026): the "free valuation" on the agency's website is a request for a valuation visit by the agent. The owner tells us about the home, confirms their phone and can pick a time for the visit at `/v/<token>`; no online estimate, market figures or comparables anywhere (widget, owner page, messages, alert emails, back office). Don't bring one back, not even AI-written.
+- Reference data (`postcodes`, and `market_prices` which nothing reads any more) is shared by all agencies and filled by `packages/db/src/import`; see docs/data-import.md.
 - Valuation requests have their own menu entry and page (`/valuations`, `valuations_list` / `valuations_get_request`), apart from viewing requests (owner's request): never on the Viewing requests board. The stage is derived (`valuationStage` in `planner/valuation-requests.ts`, pure, tested): phone not confirmed, new, visit planned, visited; the drafted message offering a valuation visit is approved on the request's page. Once the phone is confirmed, the addresses chosen in Settings → Valuation requests (`channels.valuationAlertAddresses`, at most 10; none = the area's agent) get a fixed-text email in the agency's language (`planner/valuation-alerts.ts`).
-- The phone must be verified before an estimate is shown. With `WHATSAPP_VERIFY_NUMBER` set, owners send a prefilled code from WhatsApp; without it the code is shown on screen as a demo.
-- Comparables are shown by street only, never with house number.
+- The phone must be verified before the request reaches the agency (lead, draft, alert email). With `WHATSAPP_VERIFY_NUMBER` set, owners send a prefilled code from WhatsApp; without it the code is shown on screen as a demo.
 - Recommendations use plain scoring (`planner/similarity.ts`); suggestions to clients are drafts in the inbox like everything else.

@@ -92,7 +92,7 @@ export const seedDemoData = defineTool({
           { agencyId, officeId: ghent!.id, agentId: maxime!.id, reference: "GNT-2020", status: "active", transaction: "sale", propertyType: "house", title: "Halfopen bebouwing met grote tuin", street: "Hundelgemsesteenweg", houseNumber: "480", postcode: "9820", city: "Merelbeke", price: 435000, bedrooms: 3, bathrooms: 1, livingArea: 165, plotArea: 640, epcScore: 310, epcLabel: "D", photos: [{ url: photo("1570129477492-45c003edd2be") }], portalRefs: { immoweb: "21005177" } },
           { agencyId, officeId: ghent!.id, agentId: maxime!.id, reference: "GNT-2023", status: "draft", transaction: "sale", propertyType: "land", title: "Bouwgrond voor open bebouwing", street: "Pontstraat", houseNumber: "12", postcode: "9831", city: "Sint-Martens-Latem", price: 389000, plotArea: 1100, photos: [{ url: photo("1500382017468-9049fed747ef") }] },
           { agencyId, officeId: antwerp!.id, agentId: sofie!.id, reference: "ANT-0998", status: "sold", transaction: "sale", propertyType: "apartment", title: "Appartement aan het Zuid", street: "Vlaamsekaai", houseNumber: "16", postcode: "2000", city: "Antwerpen", price: 425000, soldPrice: 418000, soldAt: monthsAgo(3), bedrooms: 2, bathrooms: 1, livingArea: 104, epcScore: 120, epcLabel: "B", photos: [{ url: photo("1493809842364-78817add7ffb") }] },
-          // Earlier sales of the demo agency; valuations use them as nearby comparables.
+          // Earlier sales of the demo agency.
           ...soldHistory.map((h, i) => ({
             agencyId,
             officeId: h.postcode.startsWith("2") ? antwerp!.id : ghent!.id,
@@ -537,7 +537,7 @@ export const seedDemoData = defineTool({
       { agencyId, rule: "no_show" as const, subjectType: "appointment", subjectId: aptOf(11, "no_show").id, dueKey: aptOf(11, "no_show").startsAt.toISOString(), outcome: "sent" as const, detail: { demo: true } },
     ]);
 
-    // An owner who asked for an estimate on the demo website yesterday.
+    // An owner who asked for a free valuation on the demo website yesterday.
     const valuation = await runTool(requestValuation, { ...ctx, actor: { type: "contact", id: null } }, {
       street: "Diepestraat",
       houseNumber: "30",

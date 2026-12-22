@@ -44,22 +44,12 @@ type Text = {
   code: string;
   verify: string;
   wrongCode: string;
-  resultTitle: string;
-  confidence: Options;
-  fullReport: string;
-  noEstimate: string;
+  doneTitle: string;
+  doneText: (agency: string) => string;
+  pickTime: string;
   error: string;
   report: {
     title: string;
-    disclaimer: string;
-    marketTitle: string;
-    market: (municipality: string, period: string, n: number) => string;
-    noMarket: string;
-    comparablesTitle: string;
-    comparablesNote: string;
-    sold: string;
-    adjustmentsTitle: string;
-    adjustments: Options;
     visitTitle: string;
     visitText: (agent: string) => string;
     book: string;
@@ -71,8 +61,8 @@ export const valuationText: Record<WidgetLang, Text> = {
   nl: {
     launcher: "Gratis schatting",
     close: "Sluiten",
-    title: "Wat is mijn woning waard?",
-    intro: "Gratis schatting op basis van verkoopprijzen in uw gemeente en recente verkopen van ons kantoor.",
+    title: "Gratis schatting van uw woning",
+    intro: "Een makelaar van ons kantoor schat uw woning gratis en vrijblijvend ter plaatse. Vertel ons eerst kort iets over uw woning.",
     steps: ["Adres", "Woning", "Staat", "Uw gegevens"],
     street: "Straat",
     number: "Nr.",
@@ -102,7 +92,7 @@ export const valuationText: Record<WidgetLang, Text> = {
     privacyLink: "Privacyverklaring",
     next: "Volgende",
     back: "Terug",
-    submit: "Toon mijn schatting",
+    submit: "Vraag mijn gratis schatting aan",
     verifyTitle: "Bevestig uw nummer",
     verifyWhatsApp: "Bevestig via WhatsApp",
     verifyHint: "Stuur het vooraf ingevulde bericht en vul daarna de code in, of wacht even tot we ze ontvangen.",
@@ -110,22 +100,12 @@ export const valuationText: Record<WidgetLang, Text> = {
     code: "Code",
     verify: "Bevestigen",
     wrongCode: "Deze code klopt niet.",
-    resultTitle: "Geschatte waarde",
-    confidence: { high: "Hoge betrouwbaarheid", medium: "Gemiddelde betrouwbaarheid", low: "Ruwe indicatie" },
-    fullReport: "Bekijk het volledige rapport",
-    noEstimate: "Voor dit adres hebben we te weinig gegevens voor een betrouwbare online schatting. Onze makelaar neemt contact op voor een gratis schatting ter plaatse.",
+    doneTitle: "Bedankt, uw aanvraag is binnen",
+    doneText: (agency) => `${agency} neemt contact met u op voor een gratis schatting ter plaatse. U kunt ook meteen zelf een moment kiezen.`,
+    pickTime: "Kies een moment",
     error: "Er ging iets mis. Controleer uw gegevens.",
     report: {
-      title: "Schattingsrapport",
-      disclaimer: "Indicatieve online schatting, geen officiële waardebepaling door een erkend vastgoedmakelaar.",
-      marketTitle: "Markt in uw gemeente",
-      market: (m, p, n) => `Mediaanprijs in ${m} over de laatste 12 maanden (${p}), op basis van ${n} verkopen (bron: Statbel)`,
-      noMarket: "Nog geen officiële marktcijfers beschikbaar voor deze gemeente; de schatting steunt op recente verkopen van ons kantoor.",
-      comparablesTitle: "Recent verkocht in de buurt",
-      comparablesNote: "Verkopen van ons kantoor; per straat getoond om privacyredenen.",
-      sold: "Verkocht",
-      adjustmentsTitle: "Wat de schatting beïnvloedt",
-      adjustments: { size: "Oppervlakte", condition: "Staat", epc: "EPC", kitchen: "Keuken", bathrooms: "Badkamers", garage: "Garage", garden: "Tuin", terrace: "Terras", pool: "Zwembad", solar: "Zonnepanelen", large_plot: "Groot perceel" },
+      title: "Uw gratis schatting",
       visitTitle: "Gratis waardebepaling ter plaatse",
       visitText: (agent) => `${agent} komt vrijblijvend langs voor een nauwkeurige waardebepaling. Kies een moment:`,
       book: "Afspraak bevestigen",
@@ -135,8 +115,8 @@ export const valuationText: Record<WidgetLang, Text> = {
   fr: {
     launcher: "Estimation gratuite",
     close: "Fermer",
-    title: "Combien vaut mon bien ?",
-    intro: "Estimation gratuite basée sur les prix de vente dans votre commune et les ventes récentes de notre agence.",
+    title: "Estimation gratuite de votre bien",
+    intro: "Un agent de notre agence estime votre bien gratuitement et sans engagement, sur place. Parlez-nous d'abord brièvement de votre bien.",
     steps: ["Adresse", "Bien", "État", "Vos coordonnées"],
     street: "Rue",
     number: "N°",
@@ -166,7 +146,7 @@ export const valuationText: Record<WidgetLang, Text> = {
     privacyLink: "Déclaration de confidentialité",
     next: "Suivant",
     back: "Retour",
-    submit: "Voir mon estimation",
+    submit: "Demander mon estimation gratuite",
     verifyTitle: "Confirmez votre numéro",
     verifyWhatsApp: "Confirmer via WhatsApp",
     verifyHint: "Envoyez le message prérempli, puis saisissez le code, ou attendez que nous le recevions.",
@@ -174,22 +154,12 @@ export const valuationText: Record<WidgetLang, Text> = {
     code: "Code",
     verify: "Confirmer",
     wrongCode: "Ce code n'est pas correct.",
-    resultTitle: "Valeur estimée",
-    confidence: { high: "Fiabilité élevée", medium: "Fiabilité moyenne", low: "Indication approximative" },
-    fullReport: "Voir le rapport complet",
-    noEstimate: "Nous n'avons pas assez de données pour une estimation en ligne fiable à cette adresse. Notre agent vous contactera pour une estimation gratuite sur place.",
+    doneTitle: "Merci, votre demande est bien reçue",
+    doneText: (agency) => `${agency} vous contactera pour une estimation gratuite sur place. Vous pouvez aussi choisir tout de suite un moment.`,
+    pickTime: "Choisir un moment",
     error: "Une erreur s'est produite. Vérifiez vos données.",
     report: {
-      title: "Rapport d'estimation",
-      disclaimer: "Estimation indicative en ligne, pas une expertise officielle par un agent immobilier agréé.",
-      marketTitle: "Le marché dans votre commune",
-      market: (m, p, n) => `Prix médian à ${m} sur les 12 derniers mois (${p}), sur base de ${n} ventes (source : Statbel)`,
-      noMarket: "Pas encore de chiffres officiels pour cette commune ; l'estimation se base sur les ventes récentes de notre agence.",
-      comparablesTitle: "Vendu récemment dans le quartier",
-      comparablesNote: "Ventes de notre agence ; affichées par rue pour des raisons de confidentialité.",
-      sold: "Vendu",
-      adjustmentsTitle: "Ce qui influence l'estimation",
-      adjustments: { size: "Surface", condition: "État", epc: "PEB", kitchen: "Cuisine", bathrooms: "Salles de bain", garage: "Garage", garden: "Jardin", terrace: "Terrasse", pool: "Piscine", solar: "Panneaux solaires", large_plot: "Grand terrain" },
+      title: "Votre estimation gratuite",
       visitTitle: "Estimation gratuite sur place",
       visitText: (agent) => `${agent} passe sans engagement pour une estimation précise. Choisissez un moment :`,
       book: "Confirmer le rendez-vous",
@@ -199,8 +169,8 @@ export const valuationText: Record<WidgetLang, Text> = {
   en: {
     launcher: "Free valuation",
     close: "Close",
-    title: "What is my home worth?",
-    intro: "Free estimate based on sale prices in your municipality and recent sales by our agency.",
+    title: "Free valuation of your home",
+    intro: "An agent from our office values your home for free and without obligation, on site. First tell us a little about your home.",
     steps: ["Address", "Home", "Condition", "Your details"],
     street: "Street",
     number: "No.",
@@ -230,7 +200,7 @@ export const valuationText: Record<WidgetLang, Text> = {
     privacyLink: "Privacy notice",
     next: "Next",
     back: "Back",
-    submit: "Show my estimate",
+    submit: "Request my free valuation",
     verifyTitle: "Confirm your number",
     verifyWhatsApp: "Confirm via WhatsApp",
     verifyHint: "Send the prefilled message, then enter the code, or wait until we receive it.",
@@ -238,22 +208,12 @@ export const valuationText: Record<WidgetLang, Text> = {
     code: "Code",
     verify: "Confirm",
     wrongCode: "That code isn't right.",
-    resultTitle: "Estimated value",
-    confidence: { high: "High confidence", medium: "Medium confidence", low: "Rough indication" },
-    fullReport: "See the full report",
-    noEstimate: "We don't have enough data for a reliable online estimate at this address. Our agent will contact you for a free valuation on site.",
+    doneTitle: "Thank you, we have your request",
+    doneText: (agency) => `${agency} will contact you for a free valuation on site. You can also pick a time yourself right away.`,
+    pickTime: "Pick a time",
     error: "Something went wrong. Please check your details.",
     report: {
-      title: "Valuation report",
-      disclaimer: "Indicative online estimate, not an official valuation by an accredited estate agent.",
-      marketTitle: "The market in your municipality",
-      market: (m, p, n) => `Median price in ${m} over the last 12 months (${p}), based on ${n} sales (source: Statbel)`,
-      noMarket: "No official market figures for this municipality yet; the estimate is based on our agency's recent sales.",
-      comparablesTitle: "Recently sold nearby",
-      comparablesNote: "Sales by our agency; shown by street for privacy.",
-      sold: "Sold",
-      adjustmentsTitle: "What affects the estimate",
-      adjustments: { size: "Size", condition: "Condition", epc: "EPC", kitchen: "Kitchen", bathrooms: "Bathrooms", garage: "Garage", garden: "Garden", terrace: "Terrace", pool: "Pool", solar: "Solar panels", large_plot: "Large plot" },
+      title: "Your free valuation",
       visitTitle: "Free valuation visit",
       visitText: (agent) => `${agent} will come by, without obligation, for an accurate valuation. Pick a time:`,
       book: "Confirm appointment",
@@ -263,8 +223,8 @@ export const valuationText: Record<WidgetLang, Text> = {
   de: {
     launcher: "Kostenlose Bewertung",
     close: "Schließen",
-    title: "Was ist meine Immobilie wert?",
-    intro: "Kostenlose Schätzung auf Basis der Verkaufspreise in Ihrer Gemeinde und der jüngsten Verkäufe unseres Büros.",
+    title: "Kostenlose Bewertung Ihrer Immobilie",
+    intro: "Ein Makler unseres Büros bewertet Ihre Immobilie kostenlos und unverbindlich vor Ort. Erzählen Sie uns zuerst kurz etwas über Ihre Immobilie.",
     steps: ["Adresse", "Immobilie", "Zustand", "Ihre Angaben"],
     street: "Straße",
     number: "Nr.",
@@ -294,7 +254,7 @@ export const valuationText: Record<WidgetLang, Text> = {
     privacyLink: "Datenschutzhinweis",
     next: "Weiter",
     back: "Zurück",
-    submit: "Meine Schätzung anzeigen",
+    submit: "Kostenlose Bewertung anfragen",
     verifyTitle: "Bestätigen Sie Ihre Nummer",
     verifyWhatsApp: "Über WhatsApp bestätigen",
     verifyHint: "Senden Sie die vorbereitete Nachricht und geben Sie dann den Code ein, oder warten Sie, bis wir sie erhalten.",
@@ -302,22 +262,12 @@ export const valuationText: Record<WidgetLang, Text> = {
     code: "Code",
     verify: "Bestätigen",
     wrongCode: "Dieser Code ist nicht richtig.",
-    resultTitle: "Geschätzter Wert",
-    confidence: { high: "Hohe Sicherheit", medium: "Mittlere Sicherheit", low: "Grobe Einschätzung" },
-    fullReport: "Vollständigen Bericht ansehen",
-    noEstimate: "Für diese Adresse haben wir nicht genug Daten für eine zuverlässige Online-Schätzung. Unser Makler meldet sich für eine kostenlose Bewertung vor Ort.",
+    doneTitle: "Danke, Ihre Anfrage ist eingegangen",
+    doneText: (agency) => `${agency} meldet sich bei Ihnen für eine kostenlose Bewertung vor Ort. Sie können auch gleich selbst einen Termin wählen.`,
+    pickTime: "Termin wählen",
     error: "Etwas ist schiefgelaufen. Bitte prüfen Sie Ihre Angaben.",
     report: {
-      title: "Bewertungsbericht",
-      disclaimer: "Unverbindliche Online-Schätzung, keine offizielle Bewertung durch einen zugelassenen Immobilienmakler.",
-      marketTitle: "Der Markt in Ihrer Gemeinde",
-      market: (m, p, n) => `Medianpreis in ${m} in den letzten 12 Monaten (${p}), auf Basis von ${n} Verkäufen (Quelle: Statbel)`,
-      noMarket: "Für diese Gemeinde gibt es noch keine offiziellen Marktzahlen; die Schätzung beruht auf den jüngsten Verkäufen unseres Büros.",
-      comparablesTitle: "Kürzlich in der Nähe verkauft",
-      comparablesNote: "Verkäufe unseres Büros; aus Datenschutzgründen nur mit Straße.",
-      sold: "Verkauft",
-      adjustmentsTitle: "Was die Schätzung beeinflusst",
-      adjustments: { size: "Größe", condition: "Zustand", epc: "EPC", kitchen: "Küche", bathrooms: "Badezimmer", garage: "Garage", garden: "Garten", terrace: "Terrasse", pool: "Pool", solar: "Solaranlage", large_plot: "Großes Grundstück" },
+      title: "Ihre kostenlose Bewertung",
       visitTitle: "Kostenloser Bewertungsbesuch",
       visitText: (agent) => `${agent} kommt unverbindlich vorbei, um Ihre Immobilie genau zu bewerten. Wählen Sie einen Termin:`,
       book: "Termin bestätigen",

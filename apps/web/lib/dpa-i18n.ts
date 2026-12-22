@@ -111,7 +111,7 @@ export const dpaText: Record<DpaLang, DpaText> = {
         ],
         [
           "Purposes",
-          "Plan, confirm, remind, move and cancel viewings; answer and follow up clients; draft replies for staff approval; estimate a home's value; alert owners and tenants about visits",
+          "Plan, confirm, remind, move and cancel viewings; answer and follow up clients; draft replies for staff approval; take owners' requests for a free valuation visit; alert owners and tenants about visits",
         ],
         [
           "Automated steps",
@@ -168,7 +168,7 @@ export const dpaText: Record<DpaLang, DpaText> = {
         ["Encryption", "HTTPS everywhere; database encrypted at rest; mailbox, calendar and WhatsApp tokens encrypted with a separate key"],
         [
           "Least data",
-          "Mailboxes are used to send; in Outlook the app only opens emails from the property portals and the Agency's website, never other mail; owners and tenants see visitors as first name and initial only; sales comparables shown by street, never house number",
+          "Mailboxes are used to send; in Outlook the app only opens emails from the property portals and the Agency's website, never other mail; owners and tenants see visitors as first name and initial only",
         ],
         ["Integrity", "Incoming webhooks (email, WhatsApp) are signature-checked; bookings are locked per agent to prevent double bookings"],
         ["Traceability", "An activity log of every change (who, what, when); erasures are logged without naming the person"],
@@ -251,7 +251,7 @@ export const dpaText: Record<DpaLang, DpaText> = {
         ],
         [
           "Doeleinden",
-          "Bezoeken plannen, bevestigen, herinneren, verplaatsen en annuleren; klanten antwoorden en opvolgen; antwoorden voorbereiden ter goedkeuring door het personeel; de waarde van een woning schatten; eigenaars en huurders verwittigen over bezoeken",
+          "Bezoeken plannen, bevestigen, herinneren, verplaatsen en annuleren; klanten antwoorden en opvolgen; antwoorden voorbereiden ter goedkeuring door het personeel; aanvragen van eigenaars voor een gratis schattingsbezoek ontvangen; eigenaars en huurders verwittigen over bezoeken",
         ],
         [
           "Geautomatiseerde stappen",
@@ -308,7 +308,7 @@ export const dpaText: Record<DpaLang, DpaText> = {
         ["Versleuteling", "Overal HTTPS; databank versleuteld in rust; tokens van mailbox, agenda en WhatsApp versleuteld met een aparte sleutel"],
         [
           "Minimale gegevens",
-          "Mailboxen dienen om te versturen; in Outlook opent de app enkel e-mails van de vastgoedportalen en de website van het Kantoor, nooit andere mail; eigenaars en huurders zien bezoekers enkel als voornaam en initiaal; vergelijkbare verkopen getoond per straat, nooit met huisnummer",
+          "Mailboxen dienen om te versturen; in Outlook opent de app enkel e-mails van de vastgoedportalen en de website van het Kantoor, nooit andere mail; eigenaars en huurders zien bezoekers enkel als voornaam en initiaal",
         ],
         ["Integriteit", "Inkomende webhooks (e-mail, WhatsApp) worden op handtekening gecontroleerd; boekingen worden per makelaar vergrendeld om dubbele boekingen te voorkomen"],
         ["Traceerbaarheid", "Een activiteitenlog van elke wijziging (wie, wat, wanneer); wissingen worden gelogd zonder de persoon te noemen"],
@@ -391,7 +391,7 @@ export const dpaText: Record<DpaLang, DpaText> = {
         ],
         [
           "Finalités",
-          "Planifier, confirmer, rappeler, déplacer et annuler des visites ; répondre aux clients et les suivre ; préparer des réponses soumises à l'approbation du personnel ; estimer la valeur d'un bien ; prévenir les propriétaires et locataires des visites",
+          "Planifier, confirmer, rappeler, déplacer et annuler des visites ; répondre aux clients et les suivre ; préparer des réponses soumises à l'approbation du personnel ; recevoir les demandes de visite d'estimation gratuite des propriétaires ; prévenir les propriétaires et locataires des visites",
         ],
         [
           "Étapes automatisées",
@@ -448,7 +448,7 @@ export const dpaText: Record<DpaLang, DpaText> = {
         ["Chiffrement", "HTTPS partout ; base de données chiffrée au repos ; jetons de boîte mail, d'agenda et WhatsApp chiffrés avec une clé distincte"],
         [
           "Minimisation",
-          "Les boîtes mail servent à envoyer ; dans Outlook, l'application n'ouvre que les e-mails des portails immobiliers et du site de l'Agence, jamais d'autre courrier ; propriétaires et locataires ne voient les visiteurs que par prénom et initiale ; ventes comparables affichées par rue, jamais avec le numéro",
+          "Les boîtes mail servent à envoyer ; dans Outlook, l'application n'ouvre que les e-mails des portails immobiliers et du site de l'Agence, jamais d'autre courrier ; propriétaires et locataires ne voient les visiteurs que par prénom et initiale",
         ],
         ["Intégrité", "Les webhooks entrants (e-mail, WhatsApp) sont vérifiés par signature ; les réservations sont verrouillées par agent pour éviter les doublons"],
         ["Traçabilité", "Un journal de chaque modification (qui, quoi, quand) ; les effacements sont journalisés sans nommer la personne"],

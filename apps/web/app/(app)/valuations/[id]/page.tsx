@@ -4,13 +4,11 @@ import { aiAvailable, runTool, tools, type ValuationRequest } from "@viewing/cor
 import { ExternalLink, Mail, Phone, UserRound } from "lucide-react";
 import { PageHeader, Panel, Pill, StatusDot } from "@/components/ui";
 import { getToolContext } from "@/lib/context";
-import { msg, type T } from "@/lib/i18n";
+import type { T } from "@/lib/i18n";
 import { getT } from "@/lib/i18n/server";
 import { homeConditionLabel, homeExtraLabel, kitchenLabel, propertyTypeLabel, sellPlansLabel, valuationStageMeta } from "@/lib/labels";
 import { dismissDraftAction, redraftAction, sendDraftAction } from "../../requests/actions";
 import { DraftComposer } from "../../requests/composer";
-
-const confidenceLabel = { high: msg("High"), medium: msg("Medium"), low: msg("Low") };
 
 export default async function ValuationRequestPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -115,27 +113,6 @@ export default async function ValuationRequestPage({ params }: { params: Promise
                 </div>
               ))}
             </dl>
-          </Panel>
-
-          <Panel className="p-4">
-            <h2 className="font-medium">{t("Online estimate")}</h2>
-            {v.result ? (
-              <>
-                <p className="mt-2 text-[18px] font-semibold tabular-nums">
-                  {t.price(v.result.low)} – {t.price(v.result.high)}
-                </p>
-                <p className="mt-1 text-[12px] text-muted">
-                  {t("Reliability: {level}", { level: t(confidenceLabel[v.result.confidence]) })}
-                  {v.result.marketMedian &&
-                    ` · ${t("Median in {place}: {price} ({n} sales)", { place: v.result.marketMedian.municipality, price: t.price(v.result.marketMedian.median), n: v.result.marketMedian.transactions })}`}
-                </p>
-                <p className="mt-2 text-[11px] text-faint">{t("Computed from Statbel prices and your own sales nearby, never by AI. The owner sees the same range.")}</p>
-              </>
-            ) : (
-              <p className="mt-2 text-muted">
-                {v.verifiedAt ? t("Not enough market data for an online estimate. The owner was told a visit gives the best answer.") : t("Shown to the owner once they confirm their phone.")}
-              </p>
-            )}
             {v.verifiedAt && (
               <a href={`/v/${v.token}`} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1 text-[12px] text-muted underline-offset-2 hover:text-fg hover:underline">
                 <ExternalLink className="size-3.5" />
@@ -155,7 +132,7 @@ function NextStep({ t, v, firstName }: { t: T; v: ValuationRequest; firstName: s
       <div>
         <p className="font-medium">{t("Phone not confirmed yet")}</p>
         <p className="mt-0.5 text-muted">
-          {t("{name} filled in the form but didn't confirm their phone, so they haven't seen an estimate and we didn't write to them. Call if you like; the request is deleted after 30 days.", { name: firstName })}
+          {t("{name} filled in the form but didn't confirm their phone, so we didn't write to them. Call if you like; the request is deleted after 30 days.", { name: firstName })}
         </p>
       </div>
     );
@@ -185,7 +162,7 @@ function NextStep({ t, v, firstName }: { t: T; v: ValuationRequest; firstName: s
   return (
     <div>
       <p className="font-medium">{t("No visit planned yet")}</p>
-      <p className="mt-0.5 text-muted">{t("{name} can book a valuation visit from their estimate page. Call them to plan one yourself.", { name: firstName })}</p>
+      <p className="mt-0.5 text-muted">{t("{name} can book a valuation visit from their own page. Call them to plan one yourself.", { name: firstName })}</p>
     </div>
   );
 }

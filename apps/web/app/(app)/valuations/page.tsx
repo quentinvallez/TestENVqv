@@ -17,7 +17,7 @@ export default async function ValuationsPage() {
       <PageHeader crumbs={[{ label: t("Valuation requests") }]} />
       <div className="flex-1 overflow-auto">
         <p className="border-b border-line px-4 py-2.5 text-[12px] text-muted md:px-5">
-          {t("Owners who asked for a free valuation on your website. Once they confirm their phone they see the estimate, and a message offering a valuation visit waits for your OK here.")}
+          {t("Owners who asked for a free valuation on your website. Once they confirm their phone, a message offering a valuation visit waits for your OK here.")}
         </p>
         {items.length === 0 ? (
           <EmptyState
@@ -38,20 +38,18 @@ export default async function ValuationsPage() {
                     <div className="truncate text-[12px] text-muted">{place(v)}</div>
                     <div className="mt-0.5 flex flex-wrap gap-x-2 text-[12px] text-muted">
                       <span>{t(propertyTypeLabel[v.answers.propertyType]!)} · {v.answers.livingArea} m²</span>
-                      {v.result && <span className="tabular-nums">{t.price(v.result.low)} – {t.price(v.result.high)}</span>}
                     </div>
                     <NeedsLine t={t} v={v} />
                   </Link>
                 </li>
               ))}
             </ul>
-            <table className="hidden w-full min-w-[860px] text-left md:table">
+            <table className="hidden w-full min-w-[760px] text-left md:table">
               <thead className="sticky top-0 bg-panel text-[12px] text-muted">
                 <tr className="border-b border-line">
                   <th className="py-2 pr-3 pl-5 font-normal">{t("Owner")}</th>
                   <th className="px-3 font-normal">{t("Address")}</th>
                   <th className="px-3 font-normal">{t("Home type")}</th>
-                  <th className="px-3 font-normal">{t("Online estimate")}</th>
                   <th className="px-3 font-normal">{t("Plans")}</th>
                   <th className="px-3 font-normal">{t("Status")}</th>
                   <th className="py-2 pr-5 pl-3 font-normal">{t("Came in")}</th>
@@ -70,7 +68,6 @@ export default async function ValuationsPage() {
                     <td className="px-3 whitespace-nowrap text-muted">
                       {t(propertyTypeLabel[v.answers.propertyType]!)} · {v.answers.livingArea} m²
                     </td>
-                    <td className="px-3 whitespace-nowrap tabular-nums">{v.result ? `${t.price(v.result.low)} – ${t.price(v.result.high)}` : <span className="text-faint">—</span>}</td>
                     <td className="px-3 text-muted">{v.answers.plans ? t(sellPlansLabel[v.answers.plans]!) : "—"}</td>
                     <td className="px-3">
                       <StageLabel t={t} v={v} />
