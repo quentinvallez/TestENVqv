@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { continueDiscovery, newDiscovery, type DiscoveryHooks, type DiscoveryReader } from "./discover";
+import { continueDiscovery, newDiscovery, skippedByProfile, type DiscoveryHooks, type DiscoveryReader } from "./discover";
 import { allowAll } from "./robots";
 
 const site = "https://www.immo-test.be";
@@ -40,6 +40,38 @@ const cards = (from: number, to: number, path = "/te-koop/gent/woning") =>
   Array.from({ length: to - from + 1 }, (_, i) => `<a href="${path}-${from + i}/${90000 + from + i}">Bekijk</a>`).join("");
 
 describe("searching a site for its listing pages", () => {
+  it("also searches the overview pages the import profile adds, when the home page doesn't link them", async () => {
+    const { reader, hooks, found } = fakeSite({
+      "/": `<a href="/kopen">Te koop</a>`,
+      "/kopen": `<h2>10 resultaten</h2>${cards(1, 10)}`,
+      "/verhuur-overzicht": `<h2>8 resultaten</h2>${cards(11, 18, "/te-huur/gent/appartement")}`,
+    });
+    const state = newDiscovery(site, new Date(), [`${site}/verhuur-overzicht`, "https://elders.be/kopen", `${site}/`]);
+    expect(state.discovery.queue.map((q) => q.url)).toEqual([site, `${site}/verhuur-overzicht`]);
+    await continueDiscovery(reader, state, hooks, Date.now() + 60_000);
+    expect(found.size).toBe(18);
+    expect(state.overviews.map((o) => [o.url, o.stated, o.found])).toEqual([
+      [`${site}/verhuur-overzicht`, 8, 8],
+      [`${site}/kopen`, 10, 10],
+    ]);
+  });
+
+  it("reads every overview with a browser too when the import profile asks for it", async () => {
+    const { reader, hooks } = fakeSite({ "/": `<a href="/kopen">Te koop</a>`, "/kopen": `<h2>10 resultaten</h2>${cards(1, 10)}` });
+    const rendered: string[] = [];
+    const renderer = async (url: string) => (rendered.push(url), `<h2>10 resultaten</h2>${cards(1, 10)}`);
+    await continueDiscovery(reader, newDiscovery(site), hooks, Date.now() + 60_000, renderer);
+    expect(rendered).toEqual([]);
+    await continueDiscovery(reader, newDiscovery(site), hooks, Date.now() + 60_000, renderer, { alwaysBrowser: true });
+    expect(rendered).toEqual([`${site}/kopen`]);
+  });
+
+  it("knows the addresses the import profile leaves out", () => {
+    expect(skippedByProfile(`${site}/Verkocht/gent/123`, ["/verkocht"])).toBe(true);
+    expect(skippedByProfile(`${site}/te-koop/gent/123`, ["/verkocht", " "])).toBe(false);
+    expect(skippedByProfile(`${site}/te-koop/gent/123`, undefined)).toBe(false);
+  });
+
   it("goes through every page of an overview by its page links and records what it states", async () => {
     const { reader, hooks, found } = fakeSite({
       "/": `<a href="/kopen">Te koop</a>`,

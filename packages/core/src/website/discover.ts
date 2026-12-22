@@ -99,8 +99,22 @@ export function onlyBrowserLeft(state: DiscoveryState): boolean {
   return !state.discovery.doneAt && state.discovery.queue.length === 0 && Boolean(state.discovery.sitemapsQueued);
 }
 
-export function newDiscovery(site: string, now = new Date()): DiscoveryState {
-  return { discovery: { startedAt: now.toISOString(), queue: [{ url: site, root: null }], visited: [], language: languageOf(site) ?? undefined }, overviews: [] };
+/**
+ * A new search from the home page. `overviews`: overview pages the Unbird team added for this site (its import
+ * profile), searched like the ones the home page links, also when the home page doesn't link them.
+ */
+export function newDiscovery(site: string, now = new Date(), overviews: string[] = []): DiscoveryState {
+  const extra = [...new Set(overviews.map((url) => normalizeUrl(url)).filter((url): url is string => Boolean(url && url !== site && url !== normalizeUrl(site) && sameSite(url, site))))];
+  return {
+    discovery: { startedAt: now.toISOString(), queue: [{ url: site, root: null }, ...extra.map((url) => ({ url, root: url }))], visited: [], language: languageOf(site) ?? undefined },
+    overviews: [],
+  };
+}
+
+/** Whether an address contains one of the texts the import profile says to skip (case doesn't matter). */
+export function skippedByProfile(url: string, skip: string[] | undefined): boolean {
+  const lower = url.toLowerCase();
+  return Boolean(skip?.some((text) => text.trim() && lower.includes(text.trim().toLowerCase())));
 }
 
 /**
@@ -154,6 +168,7 @@ export async function continueDiscovery(
   hooks: DiscoveryHooks,
   deadline: number,
   renderer?: Renderer | null,
+  options: { alwaysBrowser?: boolean } = {},
 ): Promise<{ error?: string }> {
   const { site } = reader;
   const { discovery, overviews } = state;
@@ -180,7 +195,7 @@ export async function continueDiscovery(
         continue;
       }
       for (const o of overviews) o.complete = true;
-      if (await renderShortOverviews(state, hooks, renderer, reader, deadline)) {
+      if (await renderShortOverviews(state, hooks, renderer, reader, deadline, options.alwaysBrowser)) {
         // A count on a page where not a single listing shows (a project's title, "9 woningen") says nothing we can check.
         for (const o of overviews) if (o.found === 0) o.stated = null;
         discovery.doneAt = new Date().toISOString();
@@ -442,12 +457,13 @@ function settle(state: DiscoveryState, root: string) {
  * available, read them once more with it (some sites only load the rest while you scroll or click "more", or build the
  * whole list with scripts). False while one is left.
  */
-async function renderShortOverviews(state: DiscoveryState, hooks: DiscoveryHooks, renderer: Renderer | null | undefined, reader: DiscoveryReader, deadline: number) {
+async function renderShortOverviews(state: DiscoveryState, hooks: DiscoveryHooks, renderer: Renderer | null | undefined, reader: DiscoveryReader, deadline: number, always = false) {
   if (!renderer) return true;
   const rendered = (state.discovery.rendered ??= []);
   for (const o of state.overviews) {
     // Short of what it states, or a for-sale or for-rent overview where not one listing showed (built by its scripts).
-    const short = o.stated != null ? o.found < o.stated : o.found === 0 && SALE_OR_RENT.test(pathOf(o.url));
+    // The import profile can ask for every overview to be read with a browser too (lists built by scripts that hide it).
+    const short = always || (o.stated != null ? o.found < o.stated : o.found === 0 && SALE_OR_RENT.test(pathOf(o.url)));
     // Twice at most: a read cut short by the end of a run gets one more go in a run of its own.
     if (!short || rendered.filter((url) => url === o.url).length >= 2 || !reader.robots.allowed(o.url)) continue;
     // A browser read takes a while: leave it to the next run when this one is nearly over.

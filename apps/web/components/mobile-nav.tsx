@@ -10,7 +10,7 @@ import { msg } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/client";
 import { LanguagePicker } from "./language-picker";
 import { openCommandMenu } from "./command-menu";
-import { navItemActive, navSections } from "./nav";
+import { menuSections, navItemActive } from "./nav";
 import { UnbirdMark } from "./unbird-logo";
 
 const tabs = [
@@ -21,7 +21,7 @@ const tabs = [
 ];
 
 /** Bottom tab bar on phones, with everything else behind "More". */
-export function MobileTabBar({ agencyName, userName, myAgentId }: { agencyName: string; userName: string; myAgentId: string | null }) {
+export function MobileTabBar({ agencyName, userName, myAgentId, platform = false }: { agencyName: string; userName: string; myAgentId: string | null; platform?: boolean }) {
   const pathname = usePathname();
   const router = useRouter();
   const t = useT();
@@ -78,7 +78,7 @@ export function MobileTabBar({ agencyName, userName, myAgentId }: { agencyName: 
               {t("Search or ask…")}
             </button>
             <div className="grid grid-cols-2 gap-1 px-3">
-              {navSections
+              {menuSections(platform)
                 .flatMap((s) => s.items)
                 .filter((item) => !tabs.some((tab) => tab.href === item.href))
                 .map((item) => (
