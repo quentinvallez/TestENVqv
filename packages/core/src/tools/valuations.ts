@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, inArray, isNotNull, like, ne, schema, sql } from "@viewing/db";
+import { and, desc, eq, inArray, like, ne, schema, sql } from "@viewing/db";
 import type { ValuationAnswers } from "@viewing/db/schema";
 import { randomInt } from "node:crypto";
 import { z } from "zod";
@@ -7,9 +7,8 @@ import { draftValuationFollowUp } from "../planner/agent";
 import { alertValuationRequest, MAX_VALUATION_ALERT_ADDRESSES } from "../planner/valuation-alerts";
 import { valuationStage, type ValuationStage } from "../planner/valuation-requests";
 import { defineTool, type ToolContext } from "../tool";
-import { estimate, type Comparable, type MarketMedian } from "../valuation/model";
 
-const { valuations, contacts, leads, listings, agents, postcodes, marketPrices, appointments, conversations, proposals, agencySettings } = schema;
+const { valuations, contacts, leads, listings, agents, appointments, conversations, proposals, agencySettings } = schema;
 
 const answersSchema = z.object({
   propertyType: z.enum(["house", "apartment", "villa"]),
@@ -24,84 +23,6 @@ const answersSchema = z.object({
   extras: z.array(z.enum(["garage", "garden", "terrace", "pool", "solar"])).default([]),
   plans: z.enum(["sell_soon", "sell_later", "curious"]).optional(),
 }) satisfies z.ZodType<ValuationAnswers>;
-
-/**
- * Statbel figures for the municipality behind a postcode. Quarterly data is
- * combined over the last four quarters (eight if too many quarters had their
- * price suppressed for having under 10 sales): sales are added up and the
- * quartiles averaged, weighted by the number of sales.
- */
-export async function marketFor(ctx: Pick<ToolContext, "db">, postcode: string, propertyType: ValuationAnswers["propertyType"]): Promise<MarketMedian | null> {
-  const [place] = await ctx.db.select({ nisCode: postcodes.nisCode }).from(postcodes).where(and(eq(postcodes.postcode, postcode), isNotNull(postcodes.nisCode))).limit(1);
-  if (!place?.nisCode) return null;
-  const rows = await ctx.db
-    .select()
-    .from(marketPrices)
-    .where(and(eq(marketPrices.nisCode, place.nisCode), eq(marketPrices.propertyType, propertyType)))
-    .orderBy(desc(marketPrices.year), desc(marketPrices.quarter))
-    .limit(8);
-  const quarterly = rows.filter((r) => r.quarter > 0);
-  let used = quarterly.slice(0, 4);
-  if (used.filter((r) => r.median != null).length < 2) used = quarterly.slice(0, 8);
-  if (used.filter((r) => r.median != null).length === 0) {
-    // Yearly files (quarter 0): the latest year with a published median.
-    const yearly = rows.find((r) => r.quarter === 0 && r.median != null && r.transactions >= 10);
-    return yearly
-      ? { municipality: yearly.municipality, propertyType: yearly.propertyType, year: yearly.year, median: yearly.median!, transactions: yearly.transactions, p25: yearly.p25, p75: yearly.p75 }
-      : null;
-  }
-  const priced = used.filter((r) => r.median != null);
-  const weight = priced.reduce((n, r) => n + r.transactions, 0);
-  const avg = (k: "median" | "p25" | "p75") => {
-    const withValue = priced.filter((r) => r[k] != null);
-    const w = withValue.reduce((n, r) => n + r.transactions, 0);
-    return w ? Math.round(withValue.reduce((sum, r) => sum + r[k]! * r.transactions, 0) / w) : null;
-  };
-  const newest = used[0]!;
-  const oldest = used.at(-1)!;
-  return {
-    municipality: newest.municipality,
-    propertyType: newest.propertyType,
-    year: newest.year,
-    period: `Q${oldest.quarter} ${oldest.year} – Q${newest.quarter} ${newest.year}`,
-    median: avg("median")!,
-    p25: avg("p25"),
-    p75: avg("p75"),
-    // All sales in the period count, also those in quarters whose price was suppressed.
-    transactions: used.reduce((n, r) => n + r.transactions, 0) || weight,
-  };
-}
-
-/** The agency's own sales of the same type: same postcode first, then the surrounding area (same first two digits). */
-async function comparablesFor(ctx: ToolContext, postcode: string, propertyType: ValuationAnswers["propertyType"]): Promise<Comparable[]> {
-  const rows = await ctx.db
-    .select()
-    .from(listings)
-    .where(
-      and(
-        eq(listings.agencyId, ctx.agencyId),
-        eq(listings.status, "sold"),
-        eq(listings.propertyType, propertyType),
-        isNotNull(listings.soldAt),
-        like(listings.postcode, `${postcode.slice(0, 2)}%`),
-      ),
-    )
-    .orderBy(desc(listings.soldAt))
-    .limit(30);
-  return rows
-    .sort((a, b) => Number(b.postcode === postcode) - Number(a.postcode === postcode))
-    .map((l) => ({
-      street: l.street ?? "",
-      city: l.city ?? "",
-      propertyType: l.propertyType,
-      livingArea: l.livingArea,
-      price: l.soldPrice ?? l.price ?? 0,
-      soldAt: l.soldAt!,
-      condition: (l.features.condition as Comparable["condition"]) ?? undefined,
-      epcLabel: l.epcLabel,
-    }))
-    .filter((c) => c.price > 0);
-}
 
 /** The agent working closest to the address: most listings in that postcode area, else the first active agent. */
 async function agentFor(ctx: ToolContext, postcode: string) {
@@ -128,7 +49,7 @@ export function verificationMethod(): "whatsapp" | "demo" {
 
 export const requestValuation = defineTool({
   name: "valuations_request",
-  description: "Start a home valuation from the website widget. Returns a token and how the owner verifies their phone; the estimate is shown only after verification.",
+  description: "Start a free valuation request (a visit by the agent) from the website widget. Returns a token and how the owner verifies their phone; the request reaches the agency only after verification. No amount is ever computed.",
   mutates: true,
   input: z.object({
     street: z.string().trim().min(2).max(120),
@@ -174,14 +95,8 @@ export const requestValuation = defineTool({
   },
 });
 
-/** Marks the phone verified, computes the estimate, creates the seller lead and the planner's draft. */
+/** Marks the phone verified, creates the seller lead, the planner's draft offering a visit and the agency's email. */
 async function completeValuation(ctx: ToolContext, valuation: typeof valuations.$inferSelect, useAi = true) {
-  const [market, comparables] = await Promise.all([
-    marketFor(ctx, valuation.postcode, valuation.answers.propertyType),
-    comparablesFor(ctx, valuation.postcode, valuation.answers.propertyType),
-  ]);
-  const result = estimate({ answers: valuation.answers, market, comparables });
-
   let [contact] = await ctx.db.select().from(contacts).where(and(eq(contacts.agencyId, ctx.agencyId), eq(contacts.phone, valuation.phone)));
   contact ??= (
     await ctx.db
@@ -208,30 +123,25 @@ async function completeValuation(ctx: ToolContext, valuation: typeof valuations.
     .returning();
   await ctx.db
     .update(valuations)
-    .set({ verifiedAt: new Date(), result, contactId: contact.id, leadId: lead!.id })
+    .set({ verifiedAt: new Date(), contactId: contact.id, leadId: lead!.id })
     .where(eq(valuations.id, valuation.id));
-  await recordEvent(ctx, {
-    type: "valuation.completed",
-    subjectType: "valuation",
-    subjectId: valuation.id,
-    data: { method: result?.method ?? "none", low: result?.low ?? null, high: result?.high ?? null },
-  });
+  await recordEvent(ctx, { type: "valuation.completed", subjectType: "valuation", subjectId: valuation.id, data: { postcode: valuation.postcode } });
   await draftValuationFollowUp({ ...ctx, actor: { type: "agent", id: "planner" } }, valuation.id, { useAi });
   await alertValuationRequest(ctx, valuation.id);
-  return result;
 }
 
 export const verifyValuation = defineTool({
   name: "valuations_verify",
-  description: "Confirm the owner's phone with the code, then compute the estimate and hand the seller lead to the planner.",
+  description: "Confirm the owner's phone with the code, then hand the seller lead to the planner and alert the agency.",
   mutates: true,
   input: z.object({ token: z.string(), code: z.string().trim(), useAi: z.boolean().default(true) }),
   run: async (ctx, input) => {
     const [valuation] = await ctx.db.select().from(valuations).where(and(eq(valuations.agencyId, ctx.agencyId), eq(valuations.token, input.token)));
     if (!valuation) throw new Error("Valuation not found");
-    if (valuation.verifiedAt) return { verified: true, result: valuation.result };
-    if (valuation.verificationCode !== input.code.replace(/\D/g, "")) return { verified: false, result: null };
-    return { verified: true, result: await completeValuation(ctx, valuation, input.useAi) };
+    if (valuation.verifiedAt) return { verified: true };
+    if (valuation.verificationCode !== input.code.replace(/\D/g, "")) return { verified: false };
+    await completeValuation(ctx, valuation, input.useAi);
+    return { verified: true };
   },
 });
 
@@ -244,12 +154,13 @@ export async function verifyFromWhatsApp(ctx: ToolContext, phone: string, body: 
     .from(valuations)
     .where(and(eq(valuations.agencyId, ctx.agencyId), eq(valuations.phone, normalisePhone(phone)), eq(valuations.verificationCode, code)));
   if (!valuation || valuation.verifiedAt) return null;
-  return completeValuation(ctx, valuation);
+  await completeValuation(ctx, valuation);
+  return { verified: true };
 }
 
 export const getValuation = defineTool({
   name: "valuations_get",
-  description: "A valuation with its estimate, comparables and the agent who would do the visit.",
+  description: "A valuation request with the agent who would do the visit.",
   mutates: false,
   input: z.object({ token: z.string() }),
   run: async (ctx, input) => {

@@ -691,7 +691,7 @@ export async function proposeAndSend(ctx: ToolContext, thread: Thread, plan: Dra
 /**
  * After an owner verified their phone for a valuation: an inbox note on their
  * WhatsApp conversation, and a draft offering a free valuation visit with free
- * times of the agent. The estimate itself is added as a fixed line.
+ * times of the agent. We never put an amount on a home: the agent values it on site.
  */
 export async function draftValuationFollowUp(ctx: ToolContext, valuationId: string, options: { useAi?: boolean } = {}) {
   const valuation = await ctx.db.query.valuations.findFirst({
@@ -706,11 +706,7 @@ export async function draftValuationFollowUp(ctx: ToolContext, valuationId: stri
   });
 
   const place = [[valuation.street, valuation.houseNumber].filter(Boolean).join(" "), valuation.city].join(", ");
-  const euro = (n: number) => new Intl.NumberFormat("nl-BE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(n);
-  const result = valuation.result;
-  const note = result
-    ? `Requested a home valuation for ${place}: estimate ${euro(result.low)} – ${euro(result.high)}.`
-    : `Requested a home valuation for ${place}; not enough market data for an online estimate.`;
+  const note = `Requested a free valuation visit for ${place}.`;
   const sellSoon = valuation.answers.plans === "sell_soon";
 
   const [message] = await ctx.db
@@ -738,11 +734,10 @@ export async function draftValuationFollowUp(ctx: ToolContext, valuationId: stri
     : [];
   const plan: DraftPlan = {
     kind: "reply",
-    purpose: `The owner of ${place} requested an online estimate of their home${sellSoon ? " and wants to sell soon" : ""}. Thank them, say briefly that an online estimate is indicative, and offer a free, no-obligation valuation visit by the agent at one of the times below. Do not mention any amount: the estimate is added after your text.`,
+    purpose: `The owner of ${place} asked for a free valuation of their home${sellSoon ? " and wants to sell soon" : ""}. Thank them and offer a free, no-obligation valuation visit by the agent at one of the times below. Never mention or guess any amount: the agent values the home on site.`,
     templateKey: "valuation_follow_up",
     slots,
-    details: result ? [{ label: detailLabels.estimate[lang], value: `${euro(result.low)} – ${euro(result.high)}` }] : [],
-    link: { url: `/v/${valuation.token}`, label: linkLabels.report[lang] },
+    link: { url: `/v/${valuation.token}`, label: linkLabels.book[lang] },
     summary: `Offer ${valuation.firstName ?? "the owner"} a free valuation visit`,
     address: place,
   };

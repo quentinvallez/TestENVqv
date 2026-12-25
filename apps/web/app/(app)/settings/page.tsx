@@ -212,7 +212,7 @@ export default async function SettingsPage() {
               {t("Valuation requests")}
             </h2>
             <p className="mb-2 max-w-xl text-muted">
-              {t("When an owner asks for a free valuation on your website and confirms their phone, these addresses get an email with the address, the home, the estimate and a link to the request. All requests are under Valuation requests in the menu.")}
+              {t("When an owner asks for a free valuation on your website and confirms their phone, these addresses get an email with the address, the home and a link to the request. All requests are under Valuation requests in the menu.")}
             </p>
             <Panel className="p-4">
               <ValuationAlertsForm action={valuationAlertAddressesAction} addresses={valuationAlerts.addresses} />

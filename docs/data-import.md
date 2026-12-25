@@ -1,5 +1,7 @@
 # Market data for valuations (Flanders, Brussels, Wallonia)
 
+> Since December 2026 the product no longer shows an online estimate, so nothing reads `market_prices`. The postcode import is still used (city → postcode for imported listings). The rest of this page describes the old estimate and is kept for reference.
+
 The valuation uses two free, official sources for all of Belgium. Both are imported once and refreshed when new figures are published (Statbel: yearly).
 
 | Table | Source | What it is |

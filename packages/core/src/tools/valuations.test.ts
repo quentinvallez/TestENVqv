@@ -15,44 +15,26 @@ describe.skipIf(!process.env.DATABASE_URL)("valuations", () => {
   beforeAll(async () => {
     await db.insert(schema.organization).values({ id: agencyId, name: "Test agency", slug: agencyId, createdAt: new Date() });
     await runTool(tools.seedDemoData, ctx, {});
-    // A made-up municipality, only for this test.
-    await db.insert(schema.postcodes).values({ postcode: "9999", locality: "Testdorp", nisCode: "99999", municipality: "Testdorp", region: "flanders" }).onConflictDoNothing();
-    await db
-      .insert(schema.marketPrices)
-      .values([
-        // Four quarters, one with its price suppressed (under 10 sales).
-        { nisCode: "99999", municipality: "Testdorp", region: "flanders" as const, propertyType: "house" as const, year: 2026, quarter: 2, transactions: 60, p25: 260000, median: 310000, p75: 370000 },
-        { nisCode: "99999", municipality: "Testdorp", region: "flanders" as const, propertyType: "house" as const, year: 2026, quarter: 1, transactions: 40, p25: 240000, median: 290000, p75: 350000 },
-        { nisCode: "99999", municipality: "Testdorp", region: "flanders" as const, propertyType: "house" as const, year: 2025, quarter: 4, transactions: 8, p25: null, median: null, p75: null },
-        { nisCode: "99999", municipality: "Testdorp", region: "flanders" as const, propertyType: "house" as const, year: 2025, quarter: 3, transactions: 50, p25: 250000, median: 300000, p75: 360000 },
-        { nisCode: "99999", municipality: "Testdorp", region: "flanders" as const, propertyType: "house" as const, year: 2025, quarter: 2, transactions: 50, p25: 1, median: 1, p75: 1 },
-      ])
-      .onConflictDoNothing();
   });
 
   afterAll(async () => {
     await db.delete(schema.organization).where(eq(schema.organization.id, agencyId));
-    await db.delete(schema.marketPrices).where(eq(schema.marketPrices.nisCode, "99999"));
-    await db.delete(schema.postcodes).where(eq(schema.postcodes.postcode, "9999"));
   });
 
-  it("shows nothing before the phone is verified", async () => {
+  it("does nothing before the phone is verified", async () => {
     const started = await request("2600", "0470 11 11 11");
     expect(started.method).toBe("demo");
     const wrong = await runTool(tools.verifyValuation, client, { token: started.token, code: "000000", useAi: false });
     expect(wrong.verified).toBe(false);
     const saved = await runTool(tools.getValuation, ctx, { token: started.token });
-    expect(saved?.result).toBeNull();
+    expect(saved?.verifiedAt).toBeNull();
+    expect(saved?.leadId).toBeNull();
   });
 
-  it("estimates from the agency's nearby sales, creates a seller lead and a draft with visit times", async () => {
+  it("creates a seller lead and a draft with visit times, never an amount", async () => {
     const started = await request("2600", "0470 22 22 22");
     const done = await runTool(tools.verifyValuation, client, { token: started.token, code: started.demoCode!, useAi: false });
-    expect(done.verified).toBe(true);
-    // The agency's demo sales in 2600 are used; Statbel figures too if the database has them.
-    expect(["comparables", "market_and_comparables"]).toContain(done.result?.method);
-    expect(done.result!.comparables.length).toBeGreaterThan(0);
-    expect(done.result!.low).toBeLessThan(done.result!.high);
+    expect(done).toEqual({ verified: true });
 
     const saved = await runTool(tools.getValuation, ctx, { token: started.token });
     const [lead] = await db.select().from(schema.leads).where(eq(schema.leads.id, saved!.leadId!));
@@ -62,7 +44,8 @@ describe.skipIf(!process.env.DATABASE_URL)("valuations", () => {
     const conversation = items.find((c) => c.contact?.phone === "+32470222222")!;
     expect(conversation.priority).toBe("high");
     const full = await runTool(tools.getConversation, ctx, { conversationId: conversation.id });
-    expect(String(full!.draft!.input.body)).toContain("Geschatte waarde");
+    expect(String(full!.draft!.input.body)).toContain("gratis schatting");
+    expect(String(full!.draft!.input.body)).not.toContain("€");
     expect(full!.draft!.input.offeredSlots).toHaveLength(3);
 
     // Its own page, not the viewing requests board; the chosen addresses (none here: the area's agent) get an email.
@@ -73,12 +56,13 @@ describe.skipIf(!process.env.DATABASE_URL)("valuations", () => {
     const [alerted] = await db.select().from(schema.events).where(and(eq(schema.events.agencyId, agencyId), eq(schema.events.type, "valuation.alerted"), eq(schema.events.subjectId, saved!.id)));
     expect(alerted?.data).toMatchObject({ recipients: 1, chosen: false });
 
-    // The owner books a one-hour visit from the report.
+    // The owner books a one-hour visit from their page.
     const { slots } = await runTool(tools.availableSlots, ctx, { agentId: saved!.agentId!, minutes: 60 });
     const visit = await runTool(tools.bookValuationVisit, client, { valuationToken: started.token, startsAt: slots[0]!.start });
     const [appointment] = await db.select().from(schema.appointments).where(and(eq(schema.appointments.id, visit.appointmentId)));
     expect(appointment!.type).toBe("valuation");
-    expect(appointment!.endsAt.getTime() - appointment!.startsAt.getTime()).toBe(60 * 60 * 1000);    expect((await runTool(tools.getValuationRequest, ctx, { id: saved!.id }))!.stage).toBe("visit_planned");
+    expect(appointment!.endsAt.getTime() - appointment!.startsAt.getTime()).toBe(60 * 60 * 1000);
+    expect((await runTool(tools.getValuationRequest, ctx, { id: saved!.id }))!.stage).toBe("visit_planned");
   });
 
   it("emails the addresses the agency chose", async () => {
@@ -92,16 +76,5 @@ describe.skipIf(!process.env.DATABASE_URL)("valuations", () => {
     expect(alerted?.data).toMatchObject({ recipients: 2, chosen: true });
     await runTool(tools.setValuationAlertAddresses, ctx, { addresses: [] });
     expect((await runTool(tools.getValuationAlertSettings, ctx, {})).addresses).toEqual([]);
-  });
-
-  it("uses Statbel market data when the postcode has it", async () => {
-    const started = await request("9999", "0470 33 33 33");
-    const done = await runTool(tools.verifyValuation, client, { token: started.token, code: started.demoCode!, useAi: false });
-    expect(done.result?.method).toBe("market");
-    expect(done.result?.marketMedian?.municipality).toBe("Testdorp");
-    // Last four quarters only, weighted by sales: (310k·60 + 290k·40 + 300k·50) / 150; the suppressed quarter's 8 sales still count.
-    expect(done.result?.marketMedian?.median).toBe(301333);
-    expect(done.result?.marketMedian?.transactions).toBe(158);
-    expect(done.result?.marketMedian?.period).toBe("Q3 2025 – Q2 2026");
   });
 });

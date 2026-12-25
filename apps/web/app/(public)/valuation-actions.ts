@@ -49,7 +49,7 @@ export async function requestValuationAction(agencyId: string, langValue: string
   }
 }
 
-export type VerifyState = { error?: string; verified?: boolean; low?: number; high?: number; confidence?: string; hasEstimate?: boolean } | undefined;
+export type VerifyState = { error?: string; verified?: boolean } | undefined;
 
 export async function verifyValuationAction(langValue: string, token: string, _state: VerifyState, form: FormData): Promise<VerifyState> {
   const lang = toWidgetLang(langValue);
@@ -57,9 +57,7 @@ export async function verifyValuationAction(langValue: string, token: string, _s
   if (!agency) return { error: valuationText[lang].error };
   const result = await runTool(tools.verifyValuation, publicContext(agency.agencyId), { token, code: String(form.get("code") ?? "") });
   if (!result.verified) return { error: valuationText[lang].wrongCode };
-  return result.result
-    ? { verified: true, hasEstimate: true, low: result.result.low, high: result.result.high, confidence: result.result.confidence }
-    : { verified: true, hasEstimate: false };
+  return { verified: true };
 }
 
 export type VisitState = { error?: string; booked?: string } | undefined;

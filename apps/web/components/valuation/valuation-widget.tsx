@@ -8,7 +8,6 @@ import { valuationText } from "@/lib/valuation-i18n";
 import type { WidgetLang } from "@/lib/widget-i18n";
 
 const input = "h-10 w-full rounded-md border border-line bg-panel px-3 outline-none placeholder:text-faint focus:border-[var(--brand)]";
-const euro = (n: number) => new Intl.NumberFormat("nl-BE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(n);
 
 function Chips({ name, options, value, onChange, multiple }: { name: string; options: Record<string, string>; value: string[]; onChange: (v: string[]) => void; multiple?: boolean }) {
   return (
@@ -42,7 +41,7 @@ function Field({ label, children, className }: { label: string; children: React.
   );
 }
 
-/** Home valuation for owners: four short steps, phone confirmation, then the estimate. */
+/** Free valuation request for owners: four short steps, phone confirmation, then a visit by the agent. We never show an amount. */
 export function ValuationWidget({
   lang,
   agencyName,
@@ -77,7 +76,7 @@ export function ValuationWidget({
     return () => observer.disconnect();
   }, []);
 
-  if (requested?.token) return <Verify t={t} lang={lang} requested={requested} action={(state, form) => verify(requested.token, state, form)} />;
+  if (requested?.token) return <Verify t={t} lang={lang} agencyName={agencyName} requested={requested} action={(state, form) => verify(requested.token, state, form)} />;
 
   const show = (n: number) => (n === step ? "flex flex-col gap-3" : "hidden");
   const nav = (last = false) => (
@@ -214,11 +213,13 @@ export function ValuationWidget({
 function Verify({
   t,
   lang,
+  agencyName,
   requested,
   action,
 }: {
   t: (typeof valuationText)["nl"];
   lang: WidgetLang;
+  agencyName: string;
   requested: Extract<ValuationRequestState, { token: string }>;
   action: (state: VerifyState, form: FormData) => Promise<VerifyState>;
 }) {
@@ -230,21 +231,11 @@ function Verify({
         <span className="flex size-10 items-center justify-center rounded-full bg-[var(--brand)] text-[var(--brand-fg)]">
           <Check className="size-5" />
         </span>
-        {state.hasEstimate ? (
-          <>
-            <div className="mt-3 text-[12px] text-muted">{t.resultTitle}</div>
-            <div className="mt-1 text-[24px] font-semibold tracking-tight tabular-nums">
-              {euro(state.low!)} – {euro(state.high!)}
-            </div>
-            <div className="mt-1 text-[12px] text-muted">{t.confidence[state.confidence!]}</div>
-          </>
-        ) : (
-          <p className="mt-3 max-w-sm text-muted">{t.noEstimate}</p>
-        )}
+        <div className="mt-3 font-medium">{t.doneTitle}</div>
+        <p className="mt-1 max-w-sm text-muted">{t.doneText(agencyName)}</p>
         <a href={`/v/${requested.token}?lang=${lang}`} target="_top" className="mt-4 h-10 rounded-md bg-[var(--brand)] px-4 leading-10 font-medium text-[var(--brand-fg)] hover:opacity-90">
-          {t.fullReport}
+          {t.pickTime}
         </a>
-        <p className="mt-3 max-w-xs text-[11px] text-faint">{t.report.disclaimer}</p>
       </div>
     );
   }
