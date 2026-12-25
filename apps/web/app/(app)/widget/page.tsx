@@ -1,13 +1,13 @@
 import { headers } from "next/headers";
 import Link from "next/link";
 import { runTool, tools } from "@viewing/core";
-import { CalendarPlus, Code2, ExternalLink, House, ListChecks, Sparkles } from "lucide-react";
+import { CalendarPlus, Code2, ExternalLink, ListChecks, Sparkles } from "lucide-react";
 import { SettingsTabs } from "@/components/settings-tabs";
 import { Button, PageHeader, Panel, StatusDot } from "@/components/ui";
 import { getSession, getToolContext } from "@/lib/context";
 import { address, formatDateTime } from "@/lib/format";
 import { ImportForm } from "../listings/website/import-form";
-import { setBookingLauncherAction, setValuationLauncherAction, setupWebsiteAction } from "../actions";
+import { setBookingLauncherAction, setupWebsiteAction } from "../actions";
 import { Install } from "./install";
 import { getT } from "@/lib/i18n/server";
 
@@ -32,7 +32,7 @@ export default async function WidgetPage({ searchParams }: { searchParams: Promi
         <div className="mx-auto max-w-[860px] px-5 py-6">
           <h1 className="text-[18px] font-semibold tracking-tight">{t("The planner on your website")}</h1>
           <p className="mt-1 max-w-2xl text-muted">
-            {t("Two steps: tell us your website, then put one line on it. Visitors then book viewings on your listing pages and owners ask for a valuation on every other page.")}
+            {t("Two steps: tell us your website, then put one line on it. Visitors then book viewings on your listing pages.")}
           </p>
 
           <Panel className="mt-5 p-4">
@@ -95,15 +95,6 @@ export default async function WidgetPage({ searchParams }: { searchParams: Promi
                 <p className="mt-1 text-muted">{t("Your listings on a sample agency site, with the widget on every listing page.")}</p>
               </Panel>
             </Link>
-            <Link href={`/demo-site/${agency.id}/verkopen`} target="_blank" className="group">
-              <Panel className="h-full p-4 transition-colors group-hover:border-line-strong">
-                <div className="flex items-center gap-2 font-medium">
-                  <ExternalLink className="size-4 text-muted" />
-                  {t("Free valuation")}
-                </div>
-                <p className="mt-1 text-muted">{t("Owners ask for a free valuation visit; you get a verified seller lead and a drafted reply to approve.")}</p>
-              </Panel>
-            </Link>
             {first && (
               <Link href={`/demo-site/${agency.id}/${first.id}?lang=fr`} target="_blank" className="group">
                 <Panel className="h-full p-4 transition-colors group-hover:border-line-strong">
@@ -127,30 +118,13 @@ export default async function WidgetPage({ searchParams }: { searchParams: Promi
               </div>
               <p className="mt-1 max-w-xl text-muted">
                 {t.rich(
-                  "With your listings <a>imported from your website</a>, the script recognises each listing page and shows a \"Plan een bezoek\" button there, in your colour, instead of the valuation button. No change to your listing pages needed; a placeholder on the page takes precedence.",
+                  "With your listings <a>imported from your website</a>, the script recognises each listing page and shows a \"Plan een bezoek\" button there, in your colour. No change to your listing pages needed; a placeholder on the page takes precedence.",
                   { a: (c) => <Link href="/listings/website" className="underline underline-offset-2">{c}</Link> },
                 )}
               </p>
             </div>
             <form action={setBookingLauncherAction.bind(null, !widget.bookingLauncher)}>
               <Button type="submit">{widget.bookingLauncher ? t("Turn off") : t("Turn on")}</Button>
-            </form>
-          </Panel>
-
-          <Panel className="mt-5 flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <div className="flex items-center gap-2 font-medium">
-                <House className="size-4 text-muted" />
-                {t("Valuation button on every page")}
-                <StatusDot color={widget.valuationLauncher ? "var(--success)" : "var(--line-strong)"} />
-                <span className="text-[12px] font-normal text-muted">{widget.valuationLauncher ? t("On") : t("Off")}</span>
-              </div>
-              <p className="mt-1 max-w-xl text-muted">
-                {t("A \"Gratis schatting\" button at the bottom right of every page with the script, in your colour. It opens the valuation in a panel, full screen on phones. Hidden on pages that already show the valuation.")}
-              </p>
-            </div>
-            <form action={setValuationLauncherAction.bind(null, !widget.valuationLauncher)}>
-              <Button type="submit">{widget.valuationLauncher ? t("Turn off") : t("Turn on")}</Button>
             </form>
           </Panel>
 
@@ -190,7 +164,7 @@ export default async function WidgetPage({ searchParams }: { searchParams: Promi
               {t("Optional placeholders")}
             </div>
             <pre className="overflow-x-auto rounded-md bg-hover p-3 font-mono text-[12px] text-muted">
-              {`<!-- Optional, to place booking inside a listing page yourself, with the listing's reference -->\n<div data-viewing-widget data-listing="ANT-1042"></div>\n\n<!-- Optional, on your "Sell" page: the valuation in the page itself -->\n<div data-viewing-valuation></div>`}
+              {`<!-- Optional, to place booking inside a listing page yourself, with the listing's reference -->\n<div data-viewing-widget data-listing="ANT-1042"></div>`}
             </pre>
             <p className="mt-2 flex items-start gap-1.5 text-[12px] text-faint">
               <Sparkles className="mt-0.5 size-3.5 shrink-0" />

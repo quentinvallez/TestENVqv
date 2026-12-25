@@ -66,7 +66,6 @@ export async function updateClientSettingsAction(agencyId: string, _: ActionResu
     await runTool(tools.updateWidgetSettings, ctx, {
       size: text(data, "size") as "medium",
       bookingLauncher: data.get("bookingLauncher") === "on",
-      valuationLauncher: data.get("valuationLauncher") === "on",
     });
     const colour = text(data, "brandColor");
     const before = await runTool(tools.getWidgetSettings, ctx, {});

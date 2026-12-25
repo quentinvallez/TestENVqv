@@ -112,7 +112,6 @@ export async function widgetConfig(agencyId: string) {
   if (!row) return null;
   return {
     brand: row.branding?.primaryColor ?? null,
-    valuationLauncher: row.widget?.valuationLauncher ?? true,
     bookingLauncher: row.widget?.bookingLauncher ?? true,
     size: row.widget?.size ?? "medium",
   };
@@ -151,18 +150,6 @@ export async function listingAgent(listingId: string) {
     .from(schema.listings)
     .innerJoin(schema.agents, eq(schema.agents.id, schema.listings.agentId))
     .where(eq(schema.listings.id, listingId));
-  return row ?? null;
-}
-
-/** Agency behind a valuation report link. */
-export async function valuationAgency(token: string) {
-  if (!/^[0-9a-f-]{36}$/i.test(token)) return null;
-  const [row] = await db
-    .select({ agencyId: schema.valuations.agencyId, agencyName: schema.organization.name, branding: schema.agencySettings.branding })
-    .from(schema.valuations)
-    .innerJoin(schema.organization, eq(schema.organization.id, schema.valuations.agencyId))
-    .leftJoin(schema.agencySettings, eq(schema.agencySettings.agencyId, schema.valuations.agencyId))
-    .where(eq(schema.valuations.token, token));
   return row ?? null;
 }
 

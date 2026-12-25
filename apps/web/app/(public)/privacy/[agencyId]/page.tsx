@@ -10,7 +10,7 @@ import { toWidgetLang, type WidgetLang } from "@/lib/widget-i18n";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { robots: { index: false } };
 
-/** The agency's privacy notice for its clients, linked from the booking and valuation forms. */
+/** The agency's privacy notice for its clients, linked from the booking form. */
 export default async function PrivacyNoticePage({ params, searchParams }: { params: Promise<{ agencyId: string }>; searchParams: Promise<{ lang?: string }> }) {
   const [{ agencyId }, query] = await Promise.all([params, searchParams]);
   const facts = await privacyNoticeFacts(agencyId);

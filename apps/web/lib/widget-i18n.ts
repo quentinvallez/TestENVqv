@@ -3,6 +3,7 @@ export type WidgetLang = "nl" | "fr" | "en" | "de";
 export const widgetText = {
   nl: {
     title: "Plan een bezoek",
+    close: "Sluiten",
     step1: "Kies een moment",
     step2: "Een paar korte vragen",
     step2Hint: (agent: string) => `Zo kan ${agent} zich goed voorbereiden.`,
@@ -41,6 +42,7 @@ export const widgetText = {
   },
   fr: {
     title: "Planifier une visite",
+    close: "Fermer",
     step1: "Choisissez un moment",
     step2: "Quelques questions rapides",
     step2Hint: (agent: string) => `Pour que ${agent} puisse bien préparer la visite.`,
@@ -79,6 +81,7 @@ export const widgetText = {
   },
   en: {
     title: "Book a viewing",
+    close: "Close",
     step1: "Choose a time",
     step2: "A few quick questions",
     step2Hint: (agent: string) => `So ${agent} can prepare for your visit.`,
@@ -117,6 +120,7 @@ export const widgetText = {
   },
   de: {
     title: "Besichtigung planen",
+    close: "Schließen",
     step1: "Wählen Sie einen Termin",
     step2: "Ein paar kurze Fragen",
     step2Hint: (agent: string) => `Damit ${agent} sich gut vorbereiten kann.`,

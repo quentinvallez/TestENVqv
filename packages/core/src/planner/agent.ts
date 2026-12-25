@@ -688,63 +688,6 @@ export async function proposeAndSend(ctx: ToolContext, thread: Thread, plan: Dra
   return { proposalId: proposal.id, status: decided.status, delivery };
 }
 
-/**
- * After an owner verified their phone for a valuation: an inbox note on their
- * WhatsApp conversation, and a draft offering a free valuation visit with free
- * times of the agent. We never put an amount on a home: the agent values it on site.
- */
-export async function draftValuationFollowUp(ctx: ToolContext, valuationId: string, options: { useAi?: boolean } = {}) {
-  const valuation = await ctx.db.query.valuations.findFirst({
-    where: and(eq(schema.valuations.agencyId, ctx.agencyId), eq(schema.valuations.id, valuationId)),
-  });
-  if (!valuation?.contactId) return null;
-  const conversation = await conversationFor(ctx, {
-    contactId: valuation.contactId,
-    channel: valuation.verificationMethod === "sms" ? "sms" : "whatsapp",
-    leadId: valuation.leadId,
-    agentId: valuation.agentId,
-  });
-
-  const place = [[valuation.street, valuation.houseNumber].filter(Boolean).join(" "), valuation.city].join(", ");
-  const note = `Requested a free valuation visit for ${place}.`;
-  const sellSoon = valuation.answers.plans === "sell_soon";
-
-  const [message] = await ctx.db
-    .insert(messages)
-    .values({ agencyId: ctx.agencyId, conversationId: conversation.id, direction: "inbound", authorType: "system", body: note, intent: "valuation" })
-    .returning();
-  await ctx.db
-    .update(conversations)
-    .set({
-      category: "valuation",
-      priority: sellSoon ? "high" : "normal",
-      summary: sellSoon ? "Owner wants to sell soon; valuation requested." : "Owner requested a valuation.",
-      status: "open",
-      unread: true,
-      lastMessageAt: message!.sentAt,
-      agentId: valuation.agentId,
-      leadId: valuation.leadId,
-    })
-    .where(eq(conversations.id, conversation.id));
-
-  const thread = await loadThread(ctx, conversation.id);
-  const lang = toLang(valuation.language);
-  const slots = valuation.agentId
-    ? pickSpreadSlots((await runTool(availableSlots, ctx, { agentId: valuation.agentId, days: 10, minutes: 60 })).slots)
-    : [];
-  const plan: DraftPlan = {
-    kind: "reply",
-    purpose: `The owner of ${place} asked for a free valuation of their home${sellSoon ? " and wants to sell soon" : ""}. Thank them and offer a free, no-obligation valuation visit by the agent at one of the times below. Never mention or guess any amount: the agent values the home on site.`,
-    templateKey: "valuation_follow_up",
-    slots,
-    link: { url: `/v/${valuation.token}`, label: linkLabels.book[lang] },
-    summary: `Offer ${valuation.firstName ?? "the owner"} a free valuation visit`,
-    address: place,
-  };
-  const proposal = await propose(ctx, thread, plan, lang, note, options.useAi ?? true);
-  return { conversationId: conversation.id, proposalId: proposal.id };
-}
-
 /** Drafts a message suggesting listings to a known client, on their preferred channel. */
 export async function draftRecommendation(
   ctx: ToolContext,

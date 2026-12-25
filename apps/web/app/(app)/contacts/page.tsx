@@ -14,7 +14,7 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
     <>
       <PageHeader crumbs={[{ label: t("Contacts") }]} />
       <div className="flex-1 overflow-auto">
-        {erased && <div className="border-b border-line px-5 py-2.5 text-muted">{t("The client was erased. Their details, messages and valuations are gone; past viewings stay without their name.")}</div>}
+        {erased && <div className="border-b border-line px-5 py-2.5 text-muted">{t("The client was erased. Their details and messages are gone; past viewings stay without their name.")}</div>}
         {contacts.length === 0 ? (
           <EmptyState icon={<UserRound className="size-5" />} title={t("No contacts yet")} description={t("Everyone who sends a request or books a viewing is added here automatically.")} />
         ) : (

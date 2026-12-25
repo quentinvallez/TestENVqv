@@ -6,7 +6,7 @@ import { normalizePhone } from "./phone";
 /*
  * WhatsApp through Meta's WhatsApp Cloud API. An agency can connect its own
  * business number (Settings); otherwise the platform number from the
- * environment is used, which is meant for pilots and for valuation codes.
+ * environment is used, which is meant for pilots.
  */
 
 export type WhatsAppTemplate = { name: string; language: "nl" | "fr" | "en" | "de"; params: string[] };

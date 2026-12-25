@@ -212,7 +212,7 @@ async function loadBoard(ctx: ToolContext, now: Date) {
   });
 
   // Our own messages to people outside a request (an owner's invitation, a seller's follow-up) that wait for approval.
-  // Valuation requests have their own page (owner's request), so their message waits there, not on this board.
+  // Older valuation conversations never belong on this board (owner's request).
   const loose = conversationRows.filter((c) => !used.has(c.id) && c.proposals.length && c.category !== "valuation");
   if (loose.length) {
     const people = await ctx.db.query.contacts.findMany({

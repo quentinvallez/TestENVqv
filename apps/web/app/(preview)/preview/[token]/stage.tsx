@@ -7,7 +7,6 @@ import type { WidgetState } from "@/app/(public)/actions";
 import { BookingWidget, type WidgetQuestion } from "@/components/booking/widget";
 import { cn } from "@/lib/cn";
 import type { SlotDay } from "@/lib/slots";
-import { valuationText } from "@/lib/valuation-i18n";
 import { widgetText, type WidgetLang } from "@/lib/widget-i18n";
 
 type Listing = {
@@ -34,8 +33,6 @@ const text = {
     orPlan: "Of een bezichtiging plannen?",
     hint: (who: string) => `Kies meteen een moment in de agenda van ${who}.`,
     plan: "Bezichtiging plannen",
-    valuationIntro: "Op elke andere pagina vragen eigenaars hier een gratis schatting van hun woning:",
-    valuationSteps: ["Adres en type woning", "Telefoonnummer bevestigen", "De eigenaar kiest een moment voor een gratis schattingsbezoek", "De eigenaar komt binnen als geverifieerde lead"],
     picture: "Afbeelding van de website: deze site laat zich niet in een ander venster tonen.",
     desktop: "Computer",
     phone: "Telefoon",
@@ -51,8 +48,6 @@ const text = {
     orPlan: "Ou planifier une visite ?",
     hint: (who: string) => `Choisissez directement un moment dans l'agenda de ${who}.`,
     plan: "Planifier une visite",
-    valuationIntro: "Sur toutes les autres pages, les propriétaires demandent ici une estimation gratuite :",
-    valuationSteps: ["Adresse et type de bien", "Confirmation du numéro de téléphone", "Le propriétaire choisit un moment pour une visite d'estimation gratuite", "Le propriétaire arrive comme lead dans votre boîte"],
     picture: "Image du site : ce site ne peut pas être affiché dans une autre fenêtre.",
     desktop: "Ordinateur",
     phone: "Téléphone",
@@ -68,8 +63,6 @@ const text = {
     orPlan: "Or plan a viewing?",
     hint: (who: string) => `Pick a time in ${who}'s agenda right away.`,
     plan: "Plan a viewing",
-    valuationIntro: "On every other page, owners ask for a free valuation of their home here:",
-    valuationSteps: ["Address and type of home", "Confirm their phone number", "The owner picks a time for a free valuation visit", "The owner comes in as a verified lead"],
     picture: "Picture of the website: this site doesn't allow being shown inside another page.",
     desktop: "Desktop",
     phone: "Phone",
@@ -85,8 +78,6 @@ const text = {
     orPlan: "Oder eine Besichtigung planen?",
     hint: (who: string) => `Wählen Sie direkt einen Termin im Kalender von ${who}.`,
     plan: "Besichtigung planen",
-    valuationIntro: "Auf allen anderen Seiten fragen Eigentümer hier eine kostenlose Bewertung ihrer Immobilie an:",
-    valuationSteps: ["Adresse und Art der Immobilie", "Telefonnummer bestätigen", "Der Eigentümer wählt einen Termin für einen kostenlosen Bewertungsbesuch", "Der Eigentümer landet als Lead in Ihrem Posteingang"],
     picture: "Bild der Website: Diese Seite lässt sich nicht in einem anderen Fenster anzeigen.",
     desktop: "Computer",
     phone: "Telefon",
@@ -142,7 +133,6 @@ export function PreviewStage({
   const framed = listing ? listingFramable : homeFramable;
   const shot = listing ? (listingShot && view === 0 ? "listing" : null) : homeShot ? "home" : null;
   const pageUrl = listing?.url ?? site;
-  const valuation = valuationText[lang];
 
   const go = (next: "home" | number) => {
     setView(next);
@@ -266,35 +256,34 @@ export function PreviewStage({
                 </button>
               </div>
             )}
-            {!panel && (!listing || !greeting) && (
+            {!panel && listing && !greeting && (
               <button
                 type="button"
                 onClick={() => setPanel(true)}
                 className="pointer-events-auto absolute right-5 bottom-5 flex h-12 items-center gap-2 rounded-full pr-[18px] pl-3.5 text-[15px] font-semibold text-white shadow-[0_6px_24px_rgba(0,0,0,.2)]"
                 style={{ background: colour }}
               >
-                {listing ? <CalendarDays className="size-5" /> : <House className="size-5" />}
-                {listing ? widgetText[lang].title : valuation.launcher}
+                <CalendarDays className="size-5" />
+                {widgetText[lang].title}
               </button>
             )}
-            {panel && (
+            {panel && listing && (
               <div
                 role="dialog"
-                aria-label={listing ? widgetText[lang].title : valuation.title}
+                aria-label={widgetText[lang].title}
                 className={cn(
                   "pointer-events-auto absolute flex flex-col overflow-hidden bg-panel text-fg shadow-[0_12px_48px_rgba(0,0,0,.28)]",
                   device === "phone" ? "inset-0" : "inset-0 sm:inset-auto sm:right-5 sm:bottom-5 sm:h-[min(720px,calc(100%-40px))] sm:w-[420px] sm:rounded-[14px]",
                 )}
               >
                 <div className="flex h-12 flex-none items-center justify-between border-b border-line pr-2 pl-4 font-semibold">
-                  <span>{listing ? widgetText[lang].title : valuation.title}</span>
-                  <button type="button" onClick={() => setPanel(false)} aria-label={valuation.close} className="grid size-10 place-items-center rounded-lg hover:bg-hover">
+                  <span>{widgetText[lang].title}</span>
+                  <button type="button" onClick={() => setPanel(false)} aria-label={widgetText[lang].close} className="grid size-10 place-items-center rounded-lg hover:bg-hover">
                     <X className="size-5" />
                   </button>
                 </div>
                 <div className="flex-1 overflow-y-auto p-4" style={{ "--brand": colour, "--brand-fg": "#ffffff" } as React.CSSProperties}>
-                  {listing ? (
-                    <>
+                  <>
                       <div className="mb-4 flex items-center gap-3 rounded-lg border border-line p-2">
                         {listing.photo ? (
                           // eslint-disable-next-line @next/next/no-img-element
@@ -323,28 +312,7 @@ export function PreviewStage({
                         agencyName={name}
                         action={action}
                       />
-                    </>
-                  ) : (
-                    <div>
-                      <p className="text-muted">{t.valuationIntro}</p>
-                      <ol className="mt-3 flex flex-col gap-2">
-                        {t.valuationSteps.map((step, i) => (
-                          <li key={step} className="flex items-start gap-2.5">
-                            <span className="grid size-6 flex-none place-items-center rounded-full text-[12px] font-semibold text-white" style={{ background: colour }}>
-                              {i + 1}
-                            </span>
-                            <span className="pt-0.5">{step}</span>
-                          </li>
-                        ))}
-                      </ol>
-                      {listings.length > 0 && (
-                        <button type="button" onClick={() => go(0)} className="mt-5 flex h-10 w-full items-center justify-center gap-2 rounded-md font-medium text-white" style={{ background: colour }}>
-                          <CalendarDays className="size-4" />
-                          {t.plan}: {place(listings[0]!)}
-                        </button>
-                      )}
-                    </div>
-                  )}
+                  </>
                 </div>
               </div>
             )}

@@ -42,8 +42,8 @@ export async function agencyForRecipient(recipient: string): Promise<string | nu
 
 /**
  * The agency a WhatsApp message belongs to. An agency's own number decides
- * directly. On the shared platform number: the agency with a pending valuation
- * code for this phone, else the agency that last wrote to this phone on WhatsApp.
+ * directly. On the shared platform number: the agency of the invite reference
+ * in the message, else the agency that last wrote to this phone on WhatsApp.
  */
 export async function agencyForWhatsApp(phoneNumberId: string, from: string, text: string): Promise<string | null> {
   const [own] = await db
@@ -57,17 +57,6 @@ export async function agencyForWhatsApp(phoneNumberId: string, from: string, tex
   const ref = parseInviteRef(text);
   const invited = ref ? await contactForInviteRef(db, ref) : null;
   if (invited) return invited.agencyId;
-  const phone = `+${from.replace(/\D/g, "")}`;
-  const code = text.match(/\b(\d{6})\b/)?.[1];
-  if (code) {
-    const [valuation] = await db
-      .select({ agencyId: schema.valuations.agencyId })
-      .from(schema.valuations)
-      .where(and(eq(schema.valuations.phone, phone), eq(schema.valuations.verificationCode, code), isNull(schema.valuations.verifiedAt)))
-      .orderBy(desc(schema.valuations.createdAt))
-      .limit(1);
-    if (valuation) return valuation.agencyId;
-  }
   const tail = from.replace(/\D/g, "").slice(-9);
   const [recent] = await db
     .select({ agencyId: schema.conversations.agencyId })

@@ -116,12 +116,6 @@ export const templates: Record<string, Record<Lang, (v: Vars) => string>> = {
     en: (v) => `Dear ${v.name},\n\nYou were recently interested in ${v.address}. These properties might suit you too:`,
     de: (v) => `Guten Tag ${v.name},\n\nSie haben sich kürzlich für ${v.address} interessiert. Vielleicht sind diese Immobilien auch etwas für Sie:`,
   },
-  valuation_follow_up: {
-    nl: (v) => `Beste ${v.name},\n\nBedankt voor uw aanvraag voor een gratis schatting van ${v.address}. ${v.agentName} komt graag vrijblijvend langs om uw woning ter plaatse te bekijken, op een van deze momenten:`,
-    fr: (v) => `Bonjour ${v.name},\n\nMerci pour votre demande d'estimation gratuite de ${v.address}. ${v.agentName} passera volontiers, sans engagement, pour découvrir votre bien sur place, à l'un de ces moments :`,
-    en: (v) => `Dear ${v.name},\n\nThank you for asking for a free valuation of ${v.address}. ${v.agentName} would be happy to come by, with no obligation, to see your home on site at one of these times:`,
-    de: (v) => `Guten Tag ${v.name},\n\nVielen Dank für Ihre Anfrage einer kostenlosen Bewertung von ${v.address}. ${v.agentName} kommt gerne unverbindlich vorbei, um sich Ihre Immobilie vor Ort anzusehen, zu einem dieser Termine:`,
-  },
   valuation_visit_confirmation: {
     nl: (v) => `Beste ${v.name},\n\nBedankt! Uw gratis waardebepaling is bevestigd. ${v.agentName} komt langs in ${v.address} en bekijkt samen met u de woning en de markt.`,
     fr: (v) => `Bonjour ${v.name},\n\nMerci ! Votre estimation gratuite est confirmée. ${v.agentName} passera à ${v.address} pour examiner avec vous le bien et le marché.`,

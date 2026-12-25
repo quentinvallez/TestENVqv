@@ -26,7 +26,7 @@ const logos: Partial<Record<Exclude<LeadOrigin, "website">, string>> = {
 
 /**
  * A lead's source as an origin: the portal it came from, or "website" for the
- * booking widget, the booking link and the valuation form on the agency's site.
+ * booking widget, the booking link on the agency's site (and older valuation requests).
  * Phone, WhatsApp and manual leads show nothing.
  */
 export function leadOrigin(source: string | null | undefined): LeadOrigin | null {

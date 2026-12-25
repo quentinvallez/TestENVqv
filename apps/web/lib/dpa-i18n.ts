@@ -48,7 +48,7 @@ export const dpaText: Record<DpaLang, DpaText> = {
     clauses: [
       [
         "Subject",
-        "The Provider processes personal data for the Agency only to provide the viewing planner: booking widget, viewing requests, reminders and follow-ups, valuations and the related messages, as described in Annex 1. This agreement is part of the subscription contract and lasts as long as it does, and in any case for as long as the Provider still holds the Agency's personal data. On data protection, this agreement prevails over the subscription contract.",
+        "The Provider processes personal data for the Agency only to provide the viewing planner: booking widget, viewing requests, reminders and follow-ups and the related messages, as described in Annex 1. This agreement is part of the subscription contract and lasts as long as it does, and in any case for as long as the Provider still holds the Agency's personal data. On data protection, this agreement prevails over the subscription contract.",
       ],
       [
         "Instructions",
@@ -100,10 +100,10 @@ export const dpaText: Record<DpaLang, DpaText> = {
       title: "Annex 1: the processing",
       head: ["What", "Details"],
       rows: [
-        ["People concerned", "Prospective buyers and tenants, owners asking for a valuation, owners and tenants of listed homes, the Agency's own staff (logins)"],
+        ["People concerned", "Prospective buyers and tenants, owners and tenants of listed homes, the Agency's own staff (logins)"],
         [
           "Data",
-          "Name, email, phone, language, WhatsApp opt-in; viewings and valuation visits; answers to the booking questions the Agency sets (by default: own use or investment, whether financing is arranged, whether they must sell first, timing, move-in date, household size, pets); messages exchanged by email and WhatsApp; portal and website lead emails, forwarded to the app or read from a connected Outlook mailbox; for valuations, the home's address and features; when owners and tenants can receive visitors; for staff, name, email, role, connected mailbox and calendar tokens (encrypted) and login sessions (IP address, browser); staff names and contact details read from the Agency's website",
+          "Name, email, phone, language, WhatsApp opt-in; viewings and valuation visits; answers to the booking questions the Agency sets (by default: own use or investment, whether financing is arranged, whether they must sell first, timing, move-in date, household size, pets); messages exchanged by email and WhatsApp; portal and website lead emails, forwarded to the app or read from a connected Outlook mailbox; when owners and tenants can receive visitors; for staff, name, email, role, connected mailbox and calendar tokens (encrypted) and login sessions (IP address, browser); staff names and contact details read from the Agency's website",
         ],
         [
           "No special categories",
@@ -111,7 +111,7 @@ export const dpaText: Record<DpaLang, DpaText> = {
         ],
         [
           "Purposes",
-          "Plan, confirm, remind, move and cancel viewings; answer and follow up clients; draft replies for staff approval; take owners' requests for a free valuation visit; alert owners and tenants about visits",
+          "Plan, confirm, remind, move and cancel viewings; answer and follow up clients; draft replies for staff approval; alert owners and tenants about visits",
         ],
         [
           "Automated steps",
@@ -119,7 +119,7 @@ export const dpaText: Record<DpaLang, DpaText> = {
         ],
         [
           "Retention",
-          "Until the Agency erases the client, or automatically after 24 months without contact (setting: 12, 24, 36, 60 months or never); clients with an offer or a deal and owners and tenants of a listing are kept; unconfirmed valuation forms after 30 days; all data within 30 days after the contract ends",
+          "Until the Agency erases the client, or automatically after 24 months without contact (setting: 12, 24, 36, 60 months or never); clients with an offer or a deal and owners and tenants of a listing are kept; all data within 30 days after the contract ends",
         ],
         ["Where", "EU hosting (Frankfurt), except the transfers listed in Annex 2"],
       ],
@@ -148,7 +148,7 @@ export const dpaText: Record<DpaLang, DpaText> = {
         ],
         [
           "Meta Platforms Ireland",
-          "WhatsApp Business messages for clients who wrote first or opted in (including template confirmations and reminders), and the phone check for valuations",
+          "WhatsApp Business messages for clients who wrote first or opted in (including template confirmations and reminders)",
           "Phone number, WhatsApp messages",
           "EU and United States",
           "Meta's WhatsApp Business terms + SCCs",
@@ -188,7 +188,7 @@ export const dpaText: Record<DpaLang, DpaText> = {
     clauses: [
       [
         "Voorwerp",
-        "De Leverancier verwerkt persoonsgegevens voor het Kantoor enkel om de bezoekplanner te leveren: boekingswidget, bezoekaanvragen, herinneringen en opvolging, schattingen en de bijbehorende berichten, zoals beschreven in Bijlage 1. Deze overeenkomst maakt deel uit van het abonnementscontract en loopt zolang dat contract loopt, en in elk geval zolang de Leverancier nog persoonsgegevens van het Kantoor bewaart. Voor gegevensbescherming heeft deze overeenkomst voorrang op het abonnementscontract.",
+        "De Leverancier verwerkt persoonsgegevens voor het Kantoor enkel om de bezoekplanner te leveren: boekingswidget, bezoekaanvragen, herinneringen en opvolging en de bijbehorende berichten, zoals beschreven in Bijlage 1. Deze overeenkomst maakt deel uit van het abonnementscontract en loopt zolang dat contract loopt, en in elk geval zolang de Leverancier nog persoonsgegevens van het Kantoor bewaart. Voor gegevensbescherming heeft deze overeenkomst voorrang op het abonnementscontract.",
       ],
       [
         "Instructies",
@@ -240,10 +240,10 @@ export const dpaText: Record<DpaLang, DpaText> = {
       title: "Bijlage 1: de verwerking",
       head: ["Wat", "Details"],
       rows: [
-        ["Betrokkenen", "Kandidaat-kopers en -huurders, eigenaars die een schatting vragen, eigenaars en huurders van aangeboden woningen, het eigen personeel van het Kantoor (logins)"],
+        ["Betrokkenen", "Kandidaat-kopers en -huurders, eigenaars en huurders van aangeboden woningen, het eigen personeel van het Kantoor (logins)"],
         [
           "Gegevens",
-          "Naam, e-mail, telefoon, taal, WhatsApp-toestemming; bezoeken en schattingsbezoeken; antwoorden op de boekingsvragen die het Kantoor instelt (standaard: eigen gebruik of investering, of de financiering rond is, of ze eerst moeten verkopen, timing, gewenste intrekdatum, gezinsgrootte, huisdieren); berichten via e-mail en WhatsApp; leadmails van portalen en de website, doorgestuurd naar de app of gelezen uit een gekoppelde Outlook-mailbox; voor schattingen het adres en de kenmerken van de woning; wanneer eigenaars en huurders bezoekers kunnen ontvangen; voor personeel naam, e-mail, rol, tokens van gekoppelde mailbox en agenda (versleuteld) en loginsessies (IP-adres, browser); namen en contactgegevens van personeel gelezen van de website van het Kantoor",
+          "Naam, e-mail, telefoon, taal, WhatsApp-toestemming; bezoeken en schattingsbezoeken; antwoorden op de boekingsvragen die het Kantoor instelt (standaard: eigen gebruik of investering, of de financiering rond is, of ze eerst moeten verkopen, timing, gewenste intrekdatum, gezinsgrootte, huisdieren); berichten via e-mail en WhatsApp; leadmails van portalen en de website, doorgestuurd naar de app of gelezen uit een gekoppelde Outlook-mailbox; wanneer eigenaars en huurders bezoekers kunnen ontvangen; voor personeel naam, e-mail, rol, tokens van gekoppelde mailbox en agenda (versleuteld) en loginsessies (IP-adres, browser); namen en contactgegevens van personeel gelezen van de website van het Kantoor",
         ],
         [
           "Geen bijzondere categorieën",
@@ -251,7 +251,7 @@ export const dpaText: Record<DpaLang, DpaText> = {
         ],
         [
           "Doeleinden",
-          "Bezoeken plannen, bevestigen, herinneren, verplaatsen en annuleren; klanten antwoorden en opvolgen; antwoorden voorbereiden ter goedkeuring door het personeel; aanvragen van eigenaars voor een gratis schattingsbezoek ontvangen; eigenaars en huurders verwittigen over bezoeken",
+          "Bezoeken plannen, bevestigen, herinneren, verplaatsen en annuleren; klanten antwoorden en opvolgen; antwoorden voorbereiden ter goedkeuring door het personeel; eigenaars en huurders verwittigen over bezoeken",
         ],
         [
           "Geautomatiseerde stappen",
@@ -259,7 +259,7 @@ export const dpaText: Record<DpaLang, DpaText> = {
         ],
         [
           "Bewaring",
-          "Tot het Kantoor de klant wist, of automatisch na 24 maanden zonder contact (instelling: 12, 24, 36, 60 maanden of nooit); klanten met een bod of een deal en eigenaars en huurders van een pand blijven bewaard; onbevestigde schattingsformulieren na 30 dagen; alle gegevens binnen 30 dagen na het einde van het contract",
+          "Tot het Kantoor de klant wist, of automatisch na 24 maanden zonder contact (instelling: 12, 24, 36, 60 maanden of nooit); klanten met een bod of een deal en eigenaars en huurders van een pand blijven bewaard; alle gegevens binnen 30 dagen na het einde van het contract",
         ],
         ["Waar", "Hosting in de EU (Frankfurt), behalve de doorgiften in Bijlage 2"],
       ],
@@ -288,7 +288,7 @@ export const dpaText: Record<DpaLang, DpaText> = {
         ],
         [
           "Meta Platforms Ireland",
-          "WhatsApp Business-berichten voor klanten die eerst schreven of toestemming gaven (ook bevestigingen en herinneringen via sjablonen), en de telefooncontrole voor schattingen",
+          "WhatsApp Business-berichten voor klanten die eerst schreven of toestemming gaven (ook bevestigingen en herinneringen via sjablonen)",
           "Telefoonnummer, WhatsApp-berichten",
           "EU en Verenigde Staten",
           "WhatsApp Business-voorwaarden van Meta + modelcontractbepalingen",
@@ -328,7 +328,7 @@ export const dpaText: Record<DpaLang, DpaText> = {
     clauses: [
       [
         "Objet",
-        "Le Prestataire traite des données personnelles pour l'Agence uniquement pour fournir le planning de visites : widget de réservation, demandes de visite, rappels et suivis, estimations et les messages qui s'y rapportent, comme décrit à l'Annexe 1. Ce contrat fait partie du contrat d'abonnement et dure aussi longtemps que celui-ci, et en tout cas aussi longtemps que le Prestataire détient encore des données personnelles de l'Agence. En matière de protection des données, ce contrat prime sur le contrat d'abonnement.",
+        "Le Prestataire traite des données personnelles pour l'Agence uniquement pour fournir le planning de visites : widget de réservation, demandes de visite, rappels et suivis et les messages qui s'y rapportent, comme décrit à l'Annexe 1. Ce contrat fait partie du contrat d'abonnement et dure aussi longtemps que celui-ci, et en tout cas aussi longtemps que le Prestataire détient encore des données personnelles de l'Agence. En matière de protection des données, ce contrat prime sur le contrat d'abonnement.",
       ],
       [
         "Instructions",
@@ -380,10 +380,10 @@ export const dpaText: Record<DpaLang, DpaText> = {
       title: "Annexe 1 : le traitement",
       head: ["Quoi", "Détails"],
       rows: [
-        ["Personnes concernées", "Candidats acheteurs et locataires, propriétaires demandant une estimation, propriétaires et locataires des biens proposés, le personnel de l'Agence (identifiants)"],
+        ["Personnes concernées", "Candidats acheteurs et locataires, propriétaires et locataires des biens proposés, le personnel de l'Agence (identifiants)"],
         [
           "Données",
-          "Nom, e-mail, téléphone, langue, consentement WhatsApp ; visites et visites d'estimation ; réponses aux questions de réservation que l'Agence définit (par défaut : usage propre ou investissement, financement obtenu ou non, vente préalable nécessaire ou non, délai, date d'emménagement souhaitée, taille du ménage, animaux) ; messages échangés par e-mail et WhatsApp ; e-mails de leads des portails et du site, transférés à l'application ou lus dans une boîte Outlook connectée ; pour les estimations, l'adresse et les caractéristiques du bien ; les moments où propriétaires et locataires peuvent recevoir des visiteurs ; pour le personnel, nom, e-mail, rôle, jetons de la boîte mail et de l'agenda connectés (chiffrés) et sessions de connexion (adresse IP, navigateur) ; noms et coordonnées du personnel lus sur le site de l'Agence",
+          "Nom, e-mail, téléphone, langue, consentement WhatsApp ; visites et visites d'estimation ; réponses aux questions de réservation que l'Agence définit (par défaut : usage propre ou investissement, financement obtenu ou non, vente préalable nécessaire ou non, délai, date d'emménagement souhaitée, taille du ménage, animaux) ; messages échangés par e-mail et WhatsApp ; e-mails de leads des portails et du site, transférés à l'application ou lus dans une boîte Outlook connectée ; les moments où propriétaires et locataires peuvent recevoir des visiteurs ; pour le personnel, nom, e-mail, rôle, jetons de la boîte mail et de l'agenda connectés (chiffrés) et sessions de connexion (adresse IP, navigateur) ; noms et coordonnées du personnel lus sur le site de l'Agence",
         ],
         [
           "Pas de catégories particulières",
@@ -391,7 +391,7 @@ export const dpaText: Record<DpaLang, DpaText> = {
         ],
         [
           "Finalités",
-          "Planifier, confirmer, rappeler, déplacer et annuler des visites ; répondre aux clients et les suivre ; préparer des réponses soumises à l'approbation du personnel ; recevoir les demandes de visite d'estimation gratuite des propriétaires ; prévenir les propriétaires et locataires des visites",
+          "Planifier, confirmer, rappeler, déplacer et annuler des visites ; répondre aux clients et les suivre ; préparer des réponses soumises à l'approbation du personnel ; prévenir les propriétaires et locataires des visites",
         ],
         [
           "Étapes automatisées",
@@ -399,7 +399,7 @@ export const dpaText: Record<DpaLang, DpaText> = {
         ],
         [
           "Conservation",
-          "Jusqu'à ce que l'Agence efface le client, ou automatiquement après 24 mois sans contact (réglage : 12, 24, 36, 60 mois ou jamais) ; les clients avec une offre ou une transaction et les propriétaires et locataires d'un bien sont conservés ; formulaires d'estimation non confirmés après 30 jours ; toutes les données dans les 30 jours suivant la fin du contrat",
+          "Jusqu'à ce que l'Agence efface le client, ou automatiquement après 24 mois sans contact (réglage : 12, 24, 36, 60 mois ou jamais) ; les clients avec une offre ou une transaction et les propriétaires et locataires d'un bien sont conservés ; toutes les données dans les 30 jours suivant la fin du contrat",
         ],
         ["Où", "Hébergement dans l'UE (Francfort), sauf les transferts de l'Annexe 2"],
       ],
@@ -428,7 +428,7 @@ export const dpaText: Record<DpaLang, DpaText> = {
         ],
         [
           "Meta Platforms Ireland",
-          "Messages WhatsApp Business pour les clients qui ont écrit en premier ou ont donné leur accord (y compris confirmations et rappels par modèle), et la vérification du téléphone pour les estimations",
+          "Messages WhatsApp Business pour les clients qui ont écrit en premier ou ont donné leur accord (y compris confirmations et rappels par modèle)",
           "Numéro de téléphone, messages WhatsApp",
           "UE et États-Unis",
           "Conditions WhatsApp Business de Meta + clauses contractuelles types",

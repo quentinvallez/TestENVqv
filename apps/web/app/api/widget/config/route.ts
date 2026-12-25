@@ -1,7 +1,6 @@
 import { after } from "next/server";
 import { runTool, tools } from "@viewing/core";
 import { systemContext, widgetConfig } from "@viewing/core/public";
-import { valuationText } from "@/lib/valuation-i18n";
 import { toWidgetLang, widgetText } from "@/lib/widget-i18n";
 
 export const dynamic = "force-dynamic";
@@ -31,9 +30,9 @@ export async function GET(request: Request) {
     });
   }
   const lang = toWidgetLang(url.searchParams.get("lang") ?? undefined);
-  const text = valuationText[lang];
+  const text = widgetText[lang];
   return Response.json(
-    { ...config, text: { launcher: text.launcher, title: text.title, close: text.close, booking: widgetText[lang].title } },
+    { ...config, text: { close: text.close, booking: text.title } },
     { headers: { ...cors, "Cache-Control": "public, max-age=60" } },
   );
 }
