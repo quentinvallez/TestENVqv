@@ -1,1 +1,1 @@
-ALTER TABLE "valuations" DROP COLUMN "result";
+ALTER TABLE "valuations" DROP COLUMN IF EXISTS "result";
