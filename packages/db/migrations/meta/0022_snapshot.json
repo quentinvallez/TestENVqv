@@ -1,5 +1,5 @@
 {
-  "id": "9ba0ecea-6c27-4531-8c51-9771694e4a50",
+  "id": "98b101f2-06b3-487e-a631-421853d502c1",
   "prevId": "22e0e4c1-2be9-4f59-907f-7f21e07ed61d",
   "version": "7",
   "dialect": "postgresql",
@@ -651,6 +651,80 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.agency_accounts": {
+      "name": "agency_accounts",
+      "schema": "",
+      "columns": {
+        "agency_id": {
+          "name": "agency_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'trial'"
+        },
+        "notes": {
+          "name": "notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "release_group": {
+          "name": "release_group",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'standard'"
+        },
+        "features": {
+          "name": "features",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::jsonb"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "agency_accounts_agency_id_organization_id_fk": {
+          "name": "agency_accounts_agency_id_organization_id_fk",
+          "tableFrom": "agency_accounts",
+          "tableTo": "organization",
+          "columnsFrom": [
+            "agency_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.agency_settings": {
       "name": "agency_settings",
       "schema": "",
@@ -731,6 +805,13 @@
         },
         "message_texts": {
           "name": "message_texts",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::jsonb"
+        },
+        "import_profile": {
+          "name": "import_profile",
           "type": "jsonb",
           "primaryKey": false,
           "notNull": true,
@@ -3983,6 +4064,12 @@
         "verified_at": {
           "name": "verified_at",
           "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "result": {
+          "name": "result",
+          "type": "jsonb",
           "primaryKey": false,
           "notNull": false
         },
