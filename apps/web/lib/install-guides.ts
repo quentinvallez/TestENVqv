@@ -98,7 +98,7 @@ export function developerEmail(snippet: string, agencyName: string, builder: str
       "",
       snippet,
       "",
-      t("It shows a booking button on our listing pages and a valuation button on the other pages. Listing pages are recognised automatically; nothing needs to change per listing."),
+      t("It shows a booking button on our listing pages. Listing pages are recognised automatically; nothing needs to change per listing."),
       ...(guide.who === "you" ? ["", t("Our site runs on {name}:", { name: guide.name }), ...guide.steps.map((s, i) => `${i + 1}. ${t(s, { name: guide.name })}`)] : []),
       "",
       t("Thanks!"),

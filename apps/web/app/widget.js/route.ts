@@ -8,18 +8,13 @@
  * one that appears outside the widget) and loads the booking widget for that
  * agent. Without a match it falls back to the listing's responsible agent.
  *
- * The same script loads the home valuation for owners wherever the page has
- *
- *   <div data-viewing-valuation></div>
- *
- * and, on every other page, a floating "free valuation" button at the bottom
- * right that opens it in a panel (full screen on phones). Agencies turn the
- * button off in the back office, or per page with data-launcher="off" on the
- * script tag. Placeholders added later (single-page sites) are picked up too.
+ * Placeholders added later (single-page sites) are picked up too.
  *
  * Without any placeholder, a listing page of the agency's website that the
- * listing import knows gets a floating "book a viewing" button instead, so the
- * agency only has to paste the script tag. Pages it doesn't know yet are read
+ * listing import knows gets a floating "book a viewing" button at the bottom
+ * right that opens the booking in a panel (full screen on phones), so the
+ * agency only has to paste the script tag. Agencies turn the button off in the
+ * back office, or per page with data-launcher="off" on the script tag. Pages it doesn't know yet are read
  * in the background and have the button from the next visit. On single-page
  * sites the button follows the address as the visitor moves between pages.
  *
@@ -187,22 +182,15 @@ const script = String.raw`(function () {
     container.appendChild(iframe);
   }
 
-  // Home valuation for owners: <div data-viewing-valuation></div>
-  function mountValuation(container) {
-    var lang = (container.getAttribute("data-lang") || document.documentElement.lang || "en").slice(0, 2);
-    if (agency) frame(container, origin + "/embed/valuation?agency=" + encodeURIComponent(agency) + "&lang=" + lang + lookQuery(siteConfig));
-  }
-
   function pageLang() {
     var scope = current.closest("[lang]");
     return (current.getAttribute("data-lang") || (scope && scope.lang) || document.documentElement.lang || "en").slice(0, 2);
   }
 
-  // Floating button at the bottom right, in the agency's colour: the valuation
-  // on every page, or "book a viewing" on listing pages found on the website.
+  // Floating button at the bottom right, in the agency's colour: "book a viewing"
+  // on listing pages found on the website.
   var launcherHost = null;
   var bookingPage = false;
-  var houseIcon = '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>';
   var calendarIcon = '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>';
   function launcher(config, options) {
     var look = readLook();
@@ -292,10 +280,6 @@ const script = String.raw`(function () {
     refreshLauncher();
     if (options.booking && wantsBooking()) show();
   }
-  function valuationLauncher(config) {
-    if (!config || !config.valuationLauncher || bookingPage || current.getAttribute("data-launcher") === "off") return;
-    launcher(config, { label: config.text.launcher, title: config.text.title, icon: houseIcon, src: origin + "/embed/valuation?agency=" + encodeURIComponent(agency) + "&lang=" + pageLang() });
-  }
   // A listing page of the agency's site without a placeholder: we know it from
   // the listing import (or read it now, for the next visit) and offer booking.
   function pageUrl() {
@@ -306,13 +290,13 @@ const script = String.raw`(function () {
   function bookingLauncher(config) {
     siteConfig = config;
     var page = (launchedFor = pageUrl());
-    if (!config || !config.bookingLauncher || current.getAttribute("data-launcher") === "off" || document.querySelector("[data-viewing-widget]")) return valuationLauncher(config);
+    if (!config || !config.bookingLauncher || current.getAttribute("data-launcher") === "off" || document.querySelector("[data-viewing-widget]")) return;
     fetch(origin + "/api/widget/page?agency=" + encodeURIComponent(agency) + "&lang=" + pageLang() + "&url=" + encodeURIComponent(page))
       .then(function (response) { return response.ok ? response.json() : {}; })
       .then(function (data) {
         // The visitor moved on to another page while we asked (single-page sites).
         if (page !== pageUrl()) return;
-        if (!data.listingId || document.querySelector("[data-viewing-widget]")) return valuationLauncher(config);
+        if (!data.listingId || document.querySelector("[data-viewing-widget]")) return;
         bookingPage = true;
         var agent = detectAgent(data.agents || [], document.createElement("div"));
         launcher(config, {
@@ -324,7 +308,7 @@ const script = String.raw`(function () {
           src: origin + "/embed/" + data.listingId + "?lang=" + pageLang() + (agent ? "&agent=" + agent.id : ""),
         });
       })
-      .catch(function () { if (page === pageUrl()) valuationLauncher(config); });
+      .catch(function () {});
   }
   // Sites built as single-page apps (Next.js, Nuxt, React...) change the address
   // without loading a new page: decide again which button the new page gets.
@@ -335,16 +319,14 @@ const script = String.raw`(function () {
     bookingPage = false;
     bookingLauncher(siteConfig);
   }
-  // Not on a page that already shows the valuation (or the booking) itself.
+  // Not on a page that already shows the booking itself.
   function refreshLauncher() {
     if (!launcherHost) return;
-    var inline = bookingPage ? document.querySelector("[data-viewing-widget]") : document.querySelector("[data-viewing-valuation]");
-    launcherHost.style.display = inline ? "none" : "";
+    launcherHost.style.display = document.querySelector("[data-viewing-widget]") ? "none" : "";
   }
 
   function scan() {
     document.querySelectorAll("[data-viewing-widget]:not([data-viewing-mounted])").forEach(function (el) { el.setAttribute("data-viewing-mounted", ""); mount(el); });
-    document.querySelectorAll("[data-viewing-valuation]:not([data-viewing-mounted])").forEach(function (el) { el.setAttribute("data-viewing-mounted", ""); mountValuation(el); });
     refreshLauncher();
   }
 

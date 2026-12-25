@@ -5,12 +5,11 @@ import { absoluteUrl, pickSpreadSlots } from "../planner/agent";
 import { composeMessage, detailLabels, formatSlot, linkLabels, occupantLabels, occupantSubject, occupantTemplates, signature, templates, toLang, type Lang } from "../planner/language";
 import { availableSlots } from "./booking";
 import { runTool } from "../tool";
-import { requestValuation, verifyValuation } from "./valuations";
 import { zonedDay, zonedTime } from "../time";
 import { defineTool } from "../tool";
 import { recordEvent } from "../events";
 
-const { offices, agents, availabilityRules, listings, contacts, leads, appointments, events, proposals, conversations, messages, valuations, automationRuns, websitePages, calendarConnections, agencySettings } = schema;
+const { offices, agents, availabilityRules, listings, contacts, leads, appointments, events, proposals, conversations, messages, automationRuns, websitePages, calendarConnections, agencySettings } = schema;
 
 const photo = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=800&q=70`;
 
@@ -537,29 +536,6 @@ export const seedDemoData = defineTool({
       { agencyId, rule: "no_show" as const, subjectType: "appointment", subjectId: aptOf(11, "no_show").id, dueKey: aptOf(11, "no_show").startsAt.toISOString(), outcome: "sent" as const, detail: { demo: true } },
     ]);
 
-    // An owner who asked for a free valuation on the demo website yesterday.
-    const valuation = await runTool(requestValuation, { ...ctx, actor: { type: "contact", id: null } }, {
-      street: "Diepestraat",
-      houseNumber: "30",
-      postcode: "2600",
-      city: "Berchem",
-      firstName: "Katrien",
-      email: "katrien.vermeiren@example.com",
-      phone: "+32 475 98 76 54",
-      language: "nl",
-      consent: true,
-      answers: { propertyType: "house", livingArea: 155, plotArea: 180, bedrooms: 3, bathrooms: 1, condition: "good", epcLabel: "D", kitchen: "standard", extras: ["garden"], plans: "sell_soon" },
-    });
-    if (valuation.demoCode) {
-      await runTool(verifyValuation, { ...ctx, actor: { type: "contact", id: null } }, { token: valuation.token, code: valuation.demoCode, useAi: false });
-    }
-    // The seller lead stays on the board; its draft follow-up stays out of the demo inbox, which only shows what was sent on its own.
-    const [requested] = await ctx.db.select({ contactId: valuations.contactId }).from(valuations).where(eq(valuations.token, valuation.token));
-    if (requested?.contactId) {
-      await ctx.db.delete(conversations).where(and(eq(conversations.agencyId, agencyId), eq(conversations.contactId, requested.contactId)));
-      await ctx.db.delete(proposals).where(and(eq(proposals.agencyId, agencyId), eq(proposals.status, "pending")));
-    }
-
     // Two requests that need a person: a Zimmo lead with only a phone number, and a website question without a visit request.
     {
       const phoneLead = leadRows[13]!;
@@ -617,7 +593,6 @@ export const resetToDemoData = defineTool({
       await tx.delete(messages).where(eq(messages.agencyId, agencyId));
       await tx.delete(conversations).where(eq(conversations.agencyId, agencyId));
       await tx.delete(automationRuns).where(eq(automationRuns.agencyId, agencyId));
-      await tx.delete(valuations).where(eq(valuations.agencyId, agencyId));
       await tx.delete(appointments).where(eq(appointments.agencyId, agencyId));
       await tx.delete(leads).where(eq(leads.agencyId, agencyId));
       await tx.delete(contacts).where(eq(contacts.agencyId, agencyId));

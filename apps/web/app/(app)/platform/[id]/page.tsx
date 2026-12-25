@@ -314,10 +314,6 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
                     <input type="checkbox" name="bookingLauncher" defaultChecked={client.settings.bookingLauncher} />
                     {t("Floating booking button on listing pages")}
                   </label>
-                  <label className="flex items-center gap-2">
-                    <input type="checkbox" name="valuationLauncher" defaultChecked={client.settings.valuationLauncher} />
-                    {t("Floating valuation button")}
-                  </label>
                   {(Object.keys(automationLabels) as (keyof typeof automationLabels)[]).map((key) => (
                     <label key={key} className="flex items-center gap-2">
                       <input type="checkbox" name={key} defaultChecked={on(key)} />

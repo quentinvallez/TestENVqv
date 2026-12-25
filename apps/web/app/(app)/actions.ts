@@ -92,12 +92,6 @@ export async function suggestToMatchesAction(listingId: string) {
   redirect("/requests");
 }
 
-export async function setValuationLauncherAction(on: boolean) {
-  await requireAdmin();
-  await runTool(tools.updateWidgetSettings, await getToolContext(), { valuationLauncher: on });
-  revalidatePath("/widget");
-}
-
 export async function disconnectCalendarAction(agentId: string, connectionId: string) {
   await runTool(tools.disconnectCalendar, await getToolContext(), { connectionId });
   revalidatePath(`/agents/${agentId}`);

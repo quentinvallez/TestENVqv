@@ -54,8 +54,6 @@ export type WidgetSize = "small" | "medium" | "large";
 export type WidgetSettings = {
   /** The agency's own booking questions per kind of listing. Unset = our default questions. */
   questions?: { sale?: BookingQuestion[]; rent?: BookingQuestion[] };
-  /** Floating "free valuation" button at the bottom right of every page. On unless turned off. */
-  valuationLauncher?: boolean;
   /** Floating "book a viewing" button on listing pages found on the website, when the page has no placeholder. On unless turned off. */
   bookingLauncher?: boolean;
   /** How big the widget shows on the agency's website: the floating button, its panel and the widget in the page. Unset = "medium". */
@@ -76,8 +74,6 @@ export type ChannelSettings = {
   gmailForwarding?: { code: string; link: string | null; account: string | null; receivedAt: string };
   /** Where the copy of a portal lead goes when the listing's agent has no email (or no listing was matched), e.g. info@agency.be. */
   leadCopyAddress?: string;
-  /** Who gets an email about each new valuation request (Settings → Valuation requests); empty: the agent of that area. */
-  valuationAlertAddresses?: string[];
 };
 
 /** Outcome of the last import of listings from the agency's website. */
@@ -699,7 +695,7 @@ export type ValuationAnswers = {
   plans?: "sell_soon" | "sell_later" | "curious";
 };
 
-/** A free valuation (a visit by the agent) requested through the website widget; becomes a seller lead once the phone is verified. We never compute an amount. */
+/** Old free-valuation requests. The valuation module is gone (December 2026) and nothing reads or writes this table any more; it stays until the owner decides to erase the stored requests. */
 export const valuations = pgTable(
   "valuations",
   {

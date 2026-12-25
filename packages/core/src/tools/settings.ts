@@ -12,7 +12,7 @@ const { agencySettings } = schema;
 
 export const getWidgetSettings = defineTool({
   name: "settings_get_widget",
-  description: "What the website script shows on the agency's site besides the placeholders, such as the floating valuation button.",
+  description: "What the website script shows on the agency's site besides the placeholders, such as the floating booking button.",
   mutates: false,
   input: z.object({}),
   run: async (ctx) => {
@@ -22,7 +22,6 @@ export const getWidgetSettings = defineTool({
       .where(eq(agencySettings.agencyId, ctx.agencyId));
     const seen = row?.widget.seen ?? null;
     return {
-      valuationLauncher: row?.widget.valuationLauncher ?? true,
       bookingLauncher: row?.widget.bookingLauncher ?? true,
       size: row?.widget.size ?? "medium",
       websiteUrl: row?.websiteUrl ?? null,
@@ -38,9 +37,9 @@ export const getWidgetSettings = defineTool({
 export const updateWidgetSettings = defineTool({
   name: "settings_update_widget",
   description:
-    "Turn the floating buttons on the agency's website on or off (the valuation on every page, and booking on listing pages found by the listing import) and choose how big the widget shows there (small, medium or large).",
+    "Turn the floating booking button on the agency's website on or off (on listing pages found by the listing import) and choose how big the widget shows there (small, medium or large).",
   mutates: true,
-  input: z.object({ valuationLauncher: z.boolean().optional(), bookingLauncher: z.boolean().optional(), size: z.enum(["small", "medium", "large"]).optional() }),
+  input: z.object({ bookingLauncher: z.boolean().optional(), size: z.enum(["small", "medium", "large"]).optional() }),
   run: async (ctx, input) => {
     const [row] = await ctx.db.select({ widget: agencySettings.widget }).from(agencySettings).where(eq(agencySettings.agencyId, ctx.agencyId));
     const widget = { ...row?.widget, ...Object.fromEntries(Object.entries(input).filter(([, v]) => v !== undefined)) };

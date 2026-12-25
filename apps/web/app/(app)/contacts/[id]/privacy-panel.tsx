@@ -32,7 +32,7 @@ export function PrivacyPanel({ contactId, isAdmin, upcoming, inDeal, erase }: { 
         <div className="mt-3 rounded-md border border-danger/30 bg-danger/5 p-3">
           <p className="font-medium text-danger">{t("Erase this client for good?")}</p>
           <ul className="mt-1 list-disc pl-4 text-muted">
-            <li>{t("Their details, interests, messages, drafts and valuations are deleted. This can't be undone.")}</li>
+            <li>{t("Their details, interests, messages and drafts are deleted. This can't be undone.")}</li>
             {upcoming > 0 && <li>{upcoming === 1 ? t("Their upcoming viewing is cancelled, without a message to them.") : t("Their {n} upcoming viewings are cancelled, without a message to them.", { n: upcoming })}</li>}
             <li>{t("Past viewings stay in the agenda without their name.")}</li>
             {inDeal && <li>{t("They made an offer or bought or rented. You may have to keep their details for the notary file or anti-money-laundering rules; check before erasing.")}</li>}

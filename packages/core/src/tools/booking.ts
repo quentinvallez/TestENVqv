@@ -13,7 +13,6 @@ import { alertAgent } from "../planner/agent-alerts";
 const { agents, appointments, availabilityRules, contacts, leads, listingBlocks, listings, listingWindows, openHouses } = schema;
 
 const MINUTE = 60_000;
-export const VALUATION_MINUTES = 60;
 const BOOKING_HORIZON_DAYS = 21;
 
 type Agent = typeof agents.$inferSelect;
@@ -665,53 +664,5 @@ export const getAgentAvailability = defineTool({
       .where(and(eq(availabilityRules.agencyId, ctx.agencyId), eq(availabilityRules.agentId, agent.id)))
       .orderBy(asc(availabilityRules.weekday), asc(availabilityRules.startMinute));
     return { agent, workingHours };
-  },
-});
-
-export const bookValuationVisit = defineTool({
-  name: "appointments_book_valuation",
-  description: "Book a valuation visit at the owner's home after an online estimate, with the agent assigned to that valuation.",
-  mutates: true,
-  input: z.object({ valuationToken: z.string(), startsAt: z.coerce.date() }),
-  run: async (ctx, input) => {
-    const result = await ctx.db.transaction(async (tx) => {
-      const txCtx = { ...ctx, db: tx };
-      const [valuation] = await tx
-        .select()
-        .from(schema.valuations)
-        .where(and(eq(schema.valuations.agencyId, ctx.agencyId), eq(schema.valuations.token, input.valuationToken)));
-      if (!valuation?.verifiedAt || !valuation.agentId || !valuation.contactId) throw new Error("This valuation can't be booked yet");
-      const agent = await activeAgent(txCtx, valuation.agentId);
-      if (!agent) throw new Error("Agent not available");
-      await lockAgent(txCtx, agent.id);
-      // A valuation takes longer than a viewing: the whole hour must be free.
-      const slots = await agentSlots(txCtx, agent, startOfZonedDay(input.startsAt), startOfZonedDay(input.startsAt, 1), { slotMinutes: VALUATION_MINUTES });
-      const slot = slots.find((s) => s.start.getTime() === input.startsAt.getTime());
-      if (!slot) throw new SlotUnavailableError();
-      const endsAt = slot.end;
-      const [appointment] = await tx
-        .insert(appointments)
-        .values({
-          agencyId: ctx.agencyId,
-          agentId: agent.id,
-          contactId: valuation.contactId,
-          leadId: valuation.leadId,
-          type: "valuation",
-          status: "confirmed",
-          startsAt: slot.start,
-          endsAt,
-          location: [[valuation.street, valuation.houseNumber].filter(Boolean).join(" "), `${valuation.postcode} ${valuation.city}`].join(", "),
-        })
-        .returning();
-      if (valuation.leadId) await tx.update(leads).set({ stage: "booked" }).where(eq(leads.id, valuation.leadId));
-      await recordEvent(txCtx, { type: "appointment.booked", subjectType: "appointment", subjectId: appointment!.id, data: { type: "valuation", agentId: agent.id } });
-      return { appointment: appointment!, agent };
-    });
-    if (ctx.actor.type === "contact") {
-      const { noteClientAction } = await import("../planner/agent");
-      await noteClientAction(ctx, result.appointment.id, { kind: "booked" });
-    }
-    await alertAgent(ctx, result.appointment.id, { kind: "booked" });
-    return { appointmentId: result.appointment.id, manageToken: result.appointment.manageToken, startsAt: result.appointment.startsAt, agentName: result.agent.name };
   },
 });

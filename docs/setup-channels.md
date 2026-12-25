@@ -70,7 +70,7 @@ Meta stores WhatsApp Cloud API data in its own data centres; turn on **Cloud API
 7. In Vercel add:
    - `WHATSAPP_APP_SECRET`
    - `WHATSAPP_WEBHOOK_VERIFY_TOKEN`
-   - For the shared platform number (pilots, and the valuation codes): `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_ACCESS_TOKEN`, and `WHATSAPP_VERIFY_NUMBER` (the number as clients see it, e.g. `+32 470 12 34 56`).
+   - For the shared platform number (pilots): `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_ACCESS_TOKEN`, and `WHATSAPP_VERIFY_NUMBER` (the number as clients see it, e.g. `+32 470 12 34 56`).
 
 An agency with its own number connects it in Settings → Channels with its phone number ID, number and system-user token. Its number must be in the same Meta app, so the webhook above receives its messages.
 
@@ -84,7 +84,7 @@ WhatsApp allows free text only within 24 hours of the client's last message. Aft
 
 Create them in **WhatsApp Manager → Message templates**, each in Dutch (`nl`), French (`fr`), English (`en`) and German (`de`), with exactly these names and variables. A client whose language we don't know gets English:
 
-**booking_confirmed** (category Utility). Sent when a client books or moves a viewing (or a valuation visit) on the website and ticked "confirmation on WhatsApp". Variables: 1 first name, 2 date and time, 3 address, 4 agent name, 5 link to move or cancel. Meta doesn't accept a variable at the very end, so keep the closing words.
+**booking_confirmed** (category Utility). Sent when a client books or moves a viewing on the website and ticked "confirmation on WhatsApp". Variables: 1 first name, 2 date and time, 3 address, 4 agent name, 5 link to move or cancel. Meta doesn't accept a variable at the very end, so keep the closing words.
 - nl: Dag {{1}}, uw afspraak op {{2}} is bevestigd. Adres: {{3}}. U wordt ontvangen door {{4}}. Verplaatsen of annuleren kan via {{5}}. Tot dan!
 - fr: Bonjour {{1}}, votre rendez-vous du {{2}} est confirmé. Adresse : {{3}}. Vous serez reçu(e) par {{4}}. Pour déplacer ou annuler : {{5}}. À bientôt !
 - en: Hi {{1}}, your appointment on {{2}} is confirmed. Address: {{3}}. You'll meet {{4}}. To move or cancel: {{5}}. See you then!

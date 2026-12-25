@@ -329,11 +329,6 @@ export const receiveMessage = defineTool({
     // The agent answers this one from their own mailbox.
     if (input.copyOnly) return { conversationId: conversation.id, triage: null, proposalId: null, autoReplied: null, copyOnly: true };
 
-    // "Code 123456" from the owner's own WhatsApp verifies a pending home valuation.
-    if (input.channel === "whatsapp" && input.from.phone) {
-      const { verifyFromWhatsApp } = await import("./valuations");
-      if (await verifyFromWhatsApp(ctx, input.from.phone, input.body)) return { conversationId: conversation.id, triage: null, proposalId: null, autoReplied: null, verifiedValuation: true };
-    }
     const result = await handleConversation({ ...ctx, actor: { type: "agent", id: "planner" } }, conversation.id, { useAi: input.useAi });
     if (result.proposalId) {
       await recordEvent(

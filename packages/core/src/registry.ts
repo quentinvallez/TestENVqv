@@ -10,8 +10,7 @@ import { getRequest, listRequests, markRequest, requestConversationIds } from ".
 import { assignListingAgent, createListing, getListing, listingBookingLink, listListings } from "./tools/listings";
 import { getConversation, listInbox, plannerFollowUp, plannerRedraft, receiveMessage, replyToConversation, updateConversation } from "./tools/conversations";
 import { decideProposal, listProposals } from "./tools/proposals";
-import { availableSlots, bookValuationVisit, bookViewing, cancelAppointment, getAgentAvailability, rescheduleAppointment, setAgentAvailability } from "./tools/booking";
-import { getValuation, getValuationAlertSettings, getValuationRequest, listValuations, requestValuation, setValuationAlertAddresses, verifyValuation } from "./tools/valuations";
+import { availableSlots, bookViewing, cancelAppointment, getAgentAvailability, rescheduleAppointment, setAgentAvailability } from "./tools/booking";
 import { findMatchingClients, recommendForContact, similarListings, suggestListings, suggestListingToMatches } from "./tools/recommendations";
 import { bookingQuestionsForWidget, getBookingQuestions, updateBookingQuestions } from "./tools/booking-questions";
 import { getMessageTexts, updateMessageTexts } from "./tools/message-texts";
@@ -92,14 +91,6 @@ export const tools = {
   rescheduleAppointment,
   getAgentAvailability,
   setAgentAvailability,
-  requestValuation,
-  verifyValuation,
-  getValuation,
-  listValuations,
-  getValuationRequest,
-  getValuationAlertSettings,
-  setValuationAlertAddresses,
-  bookValuationVisit,
   similarListings,
   recommendForContact,
   suggestListings,

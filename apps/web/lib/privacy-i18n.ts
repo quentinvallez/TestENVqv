@@ -11,7 +11,7 @@ type Section = { title: string; body: string[] };
 export const privacyText: Record<WidgetLang, { title: (agency: string) => string; updated: string; languages: string; sections: (f: Facts) => Section[] }> = {
   nl: {
     title: (agency) => `Privacyverklaring van ${agency}`,
-    updated: "Bijgewerkt op 22 november 2026",
+    updated: "Bijgewerkt op 25 december 2026",
     languages: "Taal",
     sections: (f) => [
       {
@@ -25,7 +25,6 @@ export const privacyText: Record<WidgetLang, { title: (agency: string) => string
         title: "Welke gegevens?",
         body: [
           "Uw naam, e-mailadres, telefoonnummer en taal; het bezoek of de schatting die u plant; uw antwoorden op de korte vragen; de berichten die u en het kantoor uitwisselen.",
-          "Voor een gratis schatting ook het adres en de kenmerken van uw woning.",
           "Vroeg u een bezoek of informatie aan via Immoweb, Zimmo, Immovlan, Immoscoop of de website van het kantoor, dan komen uw gegevens uit het bericht dat die site naar de mailbox van het kantoor stuurde. De software leest in die mailbox enkel zulke aanvragen.",
         ],
       },
@@ -34,7 +33,6 @@ export const privacyText: Record<WidgetLang, { title: (agency: string) => string
         body: [
           "Om uw bezoek te plannen, te bevestigen en u eraan te herinneren, en om u te antwoorden: dat vraagt u zelf (art. 6.1.b AVG).",
           "Om na een bezoek op te volgen en u verwante panden voor te stellen: het gerechtvaardigd belang van het kantoor (art. 6.1.f). U kunt zich daar altijd tegen verzetten.",
-          "Om u te contacteren over een schatting: met uw toestemming (art. 6.1.a), die u altijd kunt intrekken.",
           "WhatsApp gebruiken we enkel als u zelf eerst schrijft of erom vraagt.",
         ],
       },
@@ -51,7 +49,6 @@ export const privacyText: Record<WidgetLang, { title: (agency: string) => string
           f.retentionMonths > 0
             ? `Zolang u contact hebt met het kantoor. Na ${f.retentionMonths} maanden zonder contact worden uw gegevens automatisch gewist, tenzij de wet langer bewaren vraagt (bijvoorbeeld na een aankoop of huur).`
             : "Zolang nodig voor uw vraag en zolang de wet het vraagt (bijvoorbeeld na een aankoop of huur).",
-          "Een schattingsformulier waarvan het telefoonnummer nooit bevestigd werd, wordt na 30 dagen gewist.",
         ],
       },
       {
@@ -65,7 +62,7 @@ export const privacyText: Record<WidgetLang, { title: (agency: string) => string
   },
   fr: {
     title: (agency) => `Déclaration de confidentialité de ${agency}`,
-    updated: "Mise à jour le 22 novembre 2026",
+    updated: "Mise à jour le 25 décembre 2026",
     languages: "Langue",
     sections: (f) => [
       {
@@ -79,7 +76,6 @@ export const privacyText: Record<WidgetLang, { title: (agency: string) => string
         title: "Quelles données ?",
         body: [
           "Votre nom, votre adresse e-mail, votre téléphone et votre langue ; la visite ou l'estimation que vous planifiez ; vos réponses aux questions courtes ; les messages échangés avec l'agence.",
-          "Pour une estimation gratuite, aussi l'adresse et les caractéristiques de votre bien.",
           "Si vous avez demandé une visite ou des informations via Immoweb, Zimmo, Immovlan, Immoscoop ou le site de l'agence, vos données viennent du message que ce site a envoyé à la boîte e-mail de l'agence. Le logiciel ne lit dans cette boîte que ces demandes.",
         ],
       },
@@ -88,7 +84,6 @@ export const privacyText: Record<WidgetLang, { title: (agency: string) => string
         body: [
           "Pour planifier et confirmer votre visite, vous la rappeler et vous répondre : c'est vous qui le demandez (art. 6.1.b RGPD).",
           "Pour faire le suivi après une visite et vous proposer des biens semblables : l'intérêt légitime de l'agence (art. 6.1.f). Vous pouvez toujours vous y opposer.",
-          "Pour vous contacter au sujet d'une estimation : avec votre consentement (art. 6.1.a), que vous pouvez retirer à tout moment.",
           "Nous n'utilisons WhatsApp que si vous écrivez d'abord ou le demandez.",
         ],
       },
@@ -105,7 +100,6 @@ export const privacyText: Record<WidgetLang, { title: (agency: string) => string
           f.retentionMonths > 0
             ? `Tant que vous êtes en contact avec l'agence. Après ${f.retentionMonths} mois sans contact, vos données sont effacées automatiquement, sauf si la loi impose de les garder plus longtemps (par exemple après un achat ou une location).`
             : "Le temps nécessaire pour votre demande et aussi longtemps que la loi l'impose (par exemple après un achat ou une location).",
-          "Un formulaire d'estimation dont le téléphone n'a jamais été confirmé est effacé après 30 jours.",
         ],
       },
       {
@@ -119,7 +113,7 @@ export const privacyText: Record<WidgetLang, { title: (agency: string) => string
   },
   en: {
     title: (agency) => `Privacy notice of ${agency}`,
-    updated: "Updated 22 November 2026",
+    updated: "Updated 25 December 2026",
     languages: "Language",
     sections: (f) => [
       {
@@ -133,7 +127,6 @@ export const privacyText: Record<WidgetLang, { title: (agency: string) => string
         title: "What data?",
         body: [
           "Your name, email address, phone number and language; the viewing or valuation you book; your answers to the short questions; the messages you and the agency exchange.",
-          "For a free valuation, also the address and features of your home.",
           "If you asked for a viewing or information through Immoweb, Zimmo, Immovlan, Immoscoop or the agency's website, your data comes from the message that site sent to the agency's mailbox. The software only reads such requests in that mailbox.",
         ],
       },
@@ -142,7 +135,6 @@ export const privacyText: Record<WidgetLang, { title: (agency: string) => string
         body: [
           "To plan and confirm your viewing, remind you of it and answer you: you ask for it yourself (GDPR art. 6.1.b).",
           "To follow up after a viewing and suggest similar properties: the agency's legitimate interest (art. 6.1.f). You can always object.",
-          "To contact you about a valuation: with your consent (art. 6.1.a), which you can withdraw at any time.",
           "We only use WhatsApp when you write first or ask for it.",
         ],
       },
@@ -159,7 +151,6 @@ export const privacyText: Record<WidgetLang, { title: (agency: string) => string
           f.retentionMonths > 0
             ? `As long as you are in touch with the agency. After ${f.retentionMonths} months without contact your data is erased automatically, unless the law requires keeping it longer (for example after a purchase or rental).`
             : "As long as needed for your request, and as long as the law requires (for example after a purchase or rental).",
-          "A valuation form whose phone number was never confirmed is erased after 30 days.",
         ],
       },
       {
@@ -173,7 +164,7 @@ export const privacyText: Record<WidgetLang, { title: (agency: string) => string
   },
   de: {
     title: (agency) => `Datenschutzhinweis von ${agency}`,
-    updated: "Aktualisiert am 22. November 2026",
+    updated: "Aktualisiert am 25. Dezember 2026",
     languages: "Sprache",
     sections: (f) => [
       {
@@ -187,7 +178,6 @@ export const privacyText: Record<WidgetLang, { title: (agency: string) => string
         title: "Welche Daten?",
         body: [
           "Ihr Name, Ihre E-Mail-Adresse, Telefonnummer und Sprache; die Besichtigung oder Bewertung, die Sie buchen; Ihre Antworten auf die kurzen Fragen; die Nachrichten zwischen Ihnen und dem Büro.",
-          "Bei einer kostenlosen Bewertung auch die Adresse und die Merkmale Ihrer Immobilie.",
           "Haben Sie eine Besichtigung oder Informationen über Immoweb, Zimmo, Immovlan, Immoscoop oder die Website des Büros angefragt, stammen Ihre Daten aus der Nachricht, die diese Seite an das Postfach des Büros geschickt hat. Die Software liest in diesem Postfach nur solche Anfragen.",
         ],
       },
@@ -196,7 +186,6 @@ export const privacyText: Record<WidgetLang, { title: (agency: string) => string
         body: [
           "Um Ihre Besichtigung zu planen, zu bestätigen, Sie daran zu erinnern und Ihnen zu antworten: Sie fragen selbst danach (Art. 6 Abs. 1 lit. b DSGVO).",
           "Um nach einer Besichtigung nachzufassen und ähnliche Immobilien vorzuschlagen: das berechtigte Interesse des Büros (Art. 6 Abs. 1 lit. f). Sie können jederzeit widersprechen.",
-          "Um Sie zu einer Bewertung zu kontaktieren: mit Ihrer Einwilligung (Art. 6 Abs. 1 lit. a), die Sie jederzeit widerrufen können.",
           "WhatsApp nutzen wir nur, wenn Sie zuerst schreiben oder darum bitten.",
         ],
       },
@@ -213,7 +202,6 @@ export const privacyText: Record<WidgetLang, { title: (agency: string) => string
           f.retentionMonths > 0
             ? `Solange Sie mit dem Büro in Kontakt sind. Nach ${f.retentionMonths} Monaten ohne Kontakt werden Ihre Daten automatisch gelöscht, es sei denn, das Gesetz verlangt eine längere Aufbewahrung (zum Beispiel nach einem Kauf oder einer Miete).`
             : "Solange es für Ihre Anfrage nötig ist und das Gesetz es verlangt (zum Beispiel nach einem Kauf oder einer Miete).",
-          "Ein Bewertungsformular, dessen Telefonnummer nie bestätigt wurde, wird nach 30 Tagen gelöscht.",
         ],
       },
       {

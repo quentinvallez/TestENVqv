@@ -12,7 +12,7 @@ export const provider = {
 };
 
 /** Change the version whenever the DPA text changes: acceptances are stored with it. */
-export const DPA_VERSION = "2026-12-22";
+export const DPA_VERSION = "2026-12-25";
 export const DPA_PATH = "/legal/dpa";
 
 export const providerComplete = () => Boolean(provider.name && provider.address && provider.companyNumber && provider.courts);

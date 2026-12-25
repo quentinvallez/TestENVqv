@@ -303,7 +303,6 @@ export const getClient = defineTool({
       recent,
       settings: {
         size: settings?.widget.size ?? "medium",
-        valuationLauncher: settings?.widget.valuationLauncher ?? true,
         bookingLauncher: settings?.widget.bookingLauncher ?? true,
         brandColor: settings?.branding.primaryColor ?? null,
         siteBuilder: settings?.widget.siteBuilder ?? null,
