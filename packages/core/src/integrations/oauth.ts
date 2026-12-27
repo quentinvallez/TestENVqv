@@ -54,10 +54,16 @@ export function oauthConfigured(provider: OAuthProvider) {
   return Boolean(config[provider].clientId() && config[provider].clientSecret() && process.env.CALENDAR_TOKEN_KEY);
 }
 
-export function authorizeUrl(provider: OAuthProvider, options: { redirectUri: string; state: string; loginHint?: string }) {
+/**
+ * `signInOnly`: "Sign in with Microsoft" without Outlook access (openid, email, profile, User.Read), which
+ * people can approve themselves when their organisation needs an IT admin for the rest.
+ */
+export function authorizeUrl(provider: OAuthProvider, options: { redirectUri: string; state: string; loginHint?: string; signInOnly?: boolean }) {
   const c = config[provider];
   const url = new URL(c.authorize);
-  const scopes = [...c.scopes.base, ...c.scopes.calendar, ...c.scopes.mail, ...c.scopes.rules, ...c.scopes.leads];
+  const scopes = options.signInOnly
+    ? ["openid", "email", "profile", "User.Read"]
+    : [...c.scopes.base, ...c.scopes.calendar, ...c.scopes.mail, ...c.scopes.rules, ...c.scopes.leads];
   url.search = new URLSearchParams({
     client_id: c.clientId() ?? "",
     redirect_uri: options.redirectUri,
@@ -148,6 +154,27 @@ export async function exchangeCode(provider: OAuthProvider, code: string, redire
     email = (me.mail ?? me.userPrincipalName ?? null)?.toLowerCase() ?? null;
   }
   return { credentials, email, capabilities: grantedCapabilities(provider, token.scope) };
+}
+
+/**
+ * The addresses a Microsoft account may sign in to a login with. Only the user principal name counts: its domain
+ * is verified by the account's organisation (for a personal account it is the account's own address). The `mail`
+ * attribute can be set to any address by an organisation's admin, so it only counts when it is on the same domain.
+ * Guests (`#EXT#`) never count. Pure, tested.
+ */
+export function signInAddresses(me: { userPrincipalName?: string | null; mail?: string | null }): string[] {
+  const upn = me.userPrincipalName?.trim().toLowerCase() ?? "";
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(upn) || upn.includes("#ext#")) return [];
+  const domain = upn.split("@")[1];
+  const mail = me.mail?.trim().toLowerCase() ?? "";
+  return mail && mail !== upn && mail.split("@")[1] === domain ? [upn, mail] : [upn];
+}
+
+/** Who signed in with Microsoft, from Graph (see `signInAddresses`). */
+export async function microsoftSignInAddresses(accessToken: string) {
+  const response = await fetch("https://graph.microsoft.com/v1.0/me?$select=userPrincipalName,mail", { headers: { authorization: `Bearer ${accessToken}` } });
+  if (!response.ok) throw new OAuthError(`graph_${response.status}`);
+  return signInAddresses((await response.json()) as { userPrincipalName?: string; mail?: string });
 }
 
 export function sealCredentials(credentials: Credentials) {

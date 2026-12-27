@@ -12,7 +12,7 @@ import { shortenLinks } from "../channels/short-links";
 import { appOrigin } from "../app-url";
 import { canEncrypt, encrypt } from "../crypto";
 import { recordEvent } from "../events";
-import { exchangeCode, oauthConfigured, sealCredentials } from "../integrations/oauth";
+import { exchangeCode, oauthConfigured, sealCredentials, type Capability, type Credentials } from "../integrations/oauth";
 import { defineTool, type ToolContext } from "../tool";
 import { checkSender, forwardingCheckToken, markForwardingCheck, parseGmailForwardingConfirmation, storeGmailForwarding } from "./portal-forwarding";
 
@@ -523,6 +523,50 @@ export const connectCalendar = defineTool({
     return { connectionId: connection!.id, accountEmail: email, scopes: capabilities };
   },
 });
+
+/**
+ * "Sign in with Microsoft": the Outlook account the agent just signed in with becomes their calendar and mailbox,
+ * in the same step. Only when they have no working connection yet, or this is the same Outlook account again (fresh
+ * tokens); another connected account (a Gmail, a second Outlook) is left alone. Not a tool: it takes the tokens the
+ * sign-in received, which never go through tool input. Starts reading lead emails when Mail.Read was granted.
+ */
+export async function connectOutlookAtSignIn(
+  ctx: ToolContext,
+  input: { userId: string; accountEmail: string; credentials: Credentials; capabilities: Capability[] },
+): Promise<{ agentId: string | null; result: "connected" | "refreshed" | "skipped" }> {
+  const [agent] = await ctx.db.select({ id: agents.id }).from(agents).where(and(eq(agents.agencyId, ctx.agencyId), eq(agents.userId, input.userId)));
+  if (!agent) return { agentId: null, result: "skipped" };
+  if (!input.credentials.refreshToken || input.capabilities.length === 0) return { agentId: agent.id, result: "skipped" };
+  const existing = await ctx.db
+    .select({ provider: calendarConnections.provider, accountEmail: calendarConnections.accountEmail, status: calendarConnections.status })
+    .from(calendarConnections)
+    .where(and(eq(calendarConnections.agencyId, ctx.agencyId), eq(calendarConnections.agentId, agent.id)));
+  const same = existing.find((c) => c.provider === "microsoft" && c.accountEmail.toLowerCase() === input.accountEmail);
+  if (!same && existing.some((c) => c.status === "active")) return { agentId: agent.id, result: "skipped" };
+  // A different Outlook account that no longer works is replaced (one Microsoft connection per agent).
+  const values = { accountEmail: input.accountEmail, credentials: sealCredentials(input.credentials), scopes: input.capabilities, status: "active" as const, syncState: {} };
+  const keep = same ? { accountEmail: values.accountEmail, credentials: values.credentials, scopes: values.scopes, status: values.status } : values;
+  const [connection] = await ctx.db
+    .insert(calendarConnections)
+    .values({ agencyId: ctx.agencyId, agentId: agent.id, provider: "microsoft", ...values })
+    // Same account again: keep its sync state (lead reading, its subscription) and only refresh the tokens.
+    .onConflictDoUpdate({ target: [calendarConnections.agentId, calendarConnections.provider], set: keep })
+    .returning({ id: calendarConnections.id, syncState: calendarConnections.syncState });
+  const result = same?.status === "active" ? "refreshed" : "connected";
+  if (result === "connected") {
+    await recordEvent(ctx, {
+      type: "calendar.connected",
+      subjectType: "agent",
+      subjectId: agent.id,
+      data: { provider: "microsoft", accountEmail: input.accountEmail, scopes: input.capabilities, via: "microsoft_sign_in" },
+    });
+  }
+  if (input.capabilities.includes("leads") && (result === "connected" || !connection!.syncState.leadReading)) {
+    const { startMailboxLeads } = await import("./mailbox-leads");
+    await startMailboxLeads.run(ctx, { connectionId: connection!.id }).catch((error) => console.error("Starting lead reading failed", error));
+  }
+  return { agentId: agent.id, result };
+}
 
 export const disconnectCalendar = defineTool({
   name: "calendar_disconnect",

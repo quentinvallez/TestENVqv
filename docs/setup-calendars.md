@@ -61,13 +61,14 @@ Calendar access and `gmail.send` are *sensitive* scopes at Google, not *restrict
    - `MailboxSettings.ReadWrite` (the optional portal-lead forwarding rule)
    - `Mail.Read` (pick up portal and website lead emails as they arrive; we only open emails from immoweb.be, zimmo.be, immovlan.be, immoscoop.be and the agency's website domain)
    - `offline_access`
-   - `User.Read`, `openid`, `email`
+   - `User.Read`, `openid`, `email`, `profile` (also used by "Sign in with Microsoft" on the login page)
    → Add permissions. Do **not** click "Grant admin consent"; each agency gives consent for its own account.
 6. **Certificates & secrets** → **New client secret** → description "Vercel", expiry 24 months → Add. Copy the **Value** immediately (it is shown only once).
 7. In **Vercel → Settings → Environment Variables**, add for Production and Preview:
    - `MICROSOFT_CLIENT_ID`
    - `MICROSOFT_CLIENT_SECRET`
-8. Later: **Branding & properties** → publisher domain and **publisher verification**. That needs a free Microsoft AI Cloud Partner Program ID. Many companies block unverified apps from other organizations, so do this before onboarding agencies on Microsoft 365.
+8. "Sign in with Microsoft" on the login page uses this same registration and redirect URI: nothing extra to add. It only signs in existing logins (matched on the account's user principal name) and connects that agent's Outlook in the same step; `/api/login/microsoft?basic=1` signs in without Outlook when an organisation's IT admin hasn't approved the app yet.
+9. Later: **Branding & properties** → publisher domain and **publisher verification**. That needs a free Microsoft AI Cloud Partner Program ID. Many companies block unverified apps from other organizations, so do this before onboarding agencies on Microsoft 365.
 
 ---
 

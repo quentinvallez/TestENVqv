@@ -1,5 +1,7 @@
 import { needsAdminConsent, runTool, tools } from "@viewing/core";
-import { cookies } from "next/headers";
+import { signInWithMicrosoft } from "@viewing/core/public";
+import { cookies, headers } from "next/headers";
+import { auth } from "@/lib/auth";
 import { getToolContext } from "@/lib/context";
 import { readState, redirectUri, stateCookie } from "@/lib/oauth-state";
 
@@ -21,6 +23,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ prov
   const jar = await cookies();
   const state = readState(url.searchParams.get("state"), jar.get(stateCookie)?.value);
   jar.delete({ name: stateCookie, path: "/api/calendar" });
+  if (state?.login && provider === "microsoft") return microsoftLogin(request, url, state.login.signInOnly);
   const ctx = await getToolContext();
   if (!state || state.provider !== provider || state.agencyId !== ctx.agencyId) return new Response("This connection link expired; please try again.", { status: 400 });
 
@@ -43,4 +46,35 @@ export async function GET(request: Request, { params }: { params: Promise<{ prov
     back.searchParams.set("connect", "failed");
   }
   return Response.redirect(back, 302);
+}
+
+/**
+ * "Sign in with Microsoft" comes back here too (the same redirect address as connecting Outlook, so the app
+ * registration needs nothing new). Finds the existing login of that account, connects its Outlook when allowed
+ * and starts the session. Problems go back to the login page, which explains them.
+ */
+async function microsoftLogin(request: Request, url: URL, signInOnly: boolean) {
+  const login = new URL("/login", url.origin);
+  const code = url.searchParams.get("code");
+  if (!code) {
+    const error = url.searchParams.get("error");
+    login.searchParams.set("microsoft", needsAdminConsent(error, url.searchParams.get("error_description")) ? "admin" : error === "access_denied" ? "denied" : "failed");
+    return Response.redirect(login, 302);
+  }
+  try {
+    const result = await signInWithMicrosoft({ code, redirectUri: redirectUri(request, "microsoft"), connect: !signInOnly });
+    if (result.status === "no_login") {
+      login.searchParams.set("microsoft", "nologin");
+      if (result.email) login.searchParams.set("email", result.email);
+      return Response.redirect(login, 302);
+    }
+    await auth.api.signInCheckedUser({ body: { userId: result.userId }, headers: await headers() });
+    // First time Outlook got connected this way: show it on the agent's page.
+    const next = result.outlook.result === "connected" && result.outlook.agentId ? `/agents/${result.outlook.agentId}?connect=ok` : "/";
+    return Response.redirect(new URL(next, url.origin), 302);
+  } catch (error) {
+    console.error("Sign in with Microsoft failed", error);
+    login.searchParams.set("microsoft", "failed");
+    return Response.redirect(login, 302);
+  }
 }
