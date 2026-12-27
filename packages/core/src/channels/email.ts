@@ -22,6 +22,17 @@ export function mailDomain() {
   return process.env.MAILGUN_DOMAIN || null;
 }
 
+/**
+ * Every domain whose inbox addresses still reach us: MAILGUN_DOMAIN (the one we send from) plus
+ * MAILGUN_OLD_DOMAINS (comma-separated), so agencies that forward to an old address keep receiving.
+ */
+export function inboundMailDomains(): string[] {
+  const all = [process.env.MAILGUN_DOMAIN, ...(process.env.MAILGUN_OLD_DOMAINS ?? "").split(",")]
+    .map((d) => d?.trim().toLowerCase())
+    .filter((d): d is string => Boolean(d));
+  return [...new Set(all)];
+}
+
 export function mailgunConfigured() {
   return Boolean(process.env.MAILGUN_API_KEY && mailDomain());
 }

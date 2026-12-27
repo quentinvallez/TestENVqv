@@ -25,3 +25,20 @@ they carry `info@unbird.be`.
 
 From then on links in client messages, booking links, short links (`/l/<code>`), invitations and the
 widget install line use `app.unbird.be`. Old links keep working on `testenvqv.vercel.app`.
+
+## Moving the agency email to mail.unbird.be
+
+Agencies without a connected mailbox send from `<alias>@MAILGUN_DOMAIN`, and agencies forward portal
+leads to that address. Use a subdomain so the Combell records of `info@unbird.be` stay untouched.
+
+1. Mailgun (EU) → Sending → Domains → **Add new domain** `mail.unbird.be`, region EU. Add the SPF, DKIM and
+   two MX records it shows at Combell for `mail` (not for `@`), then **Verify**.
+2. Receiving → **Create route**: match recipient `.*@mail.unbird.be`, forward to
+   `https://app.unbird.be/api/channels/email/inbound`. Keep the route for `mail.encore-plus.be`.
+3. Sending → Webhooks (domain `mail.unbird.be`): **Permanent failure** →
+   `https://app.unbird.be/api/channels/email/events`.
+4. Vercel (Production): `MAILGUN_DOMAIN=mail.unbird.be`, `MAILGUN_OLD_DOMAINS=mail.encore-plus.be`, redeploy.
+
+New emails then leave from `@mail.unbird.be` and Settings shows the new inbox address; mail to the old
+`@mail.encore-plus.be` addresses still reaches the right agency. Ask agencies that forward to the old
+address to switch, then drop it from `MAILGUN_OLD_DOMAINS` and Mailgun.

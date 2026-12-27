@@ -1,6 +1,6 @@
 import { and, db, desc, eq, inArray, isNull, schema, sql } from "@viewing/db";
 import type { ToolContext } from "./tool";
-import { mailDomain } from "./channels/email";
+import { inboundMailDomains } from "./channels/email";
 import { aliasOf } from "./channels/inbound-email";
 import { platformWhatsapp } from "./channels/whatsapp";
 import { contactForInviteRef, parseInviteRef } from "./channels/whatsapp-invite";
@@ -34,7 +34,7 @@ export function inboundContext(agencyId: string, source: "email" | "whatsapp"): 
 
 /** The agency whose forwarding address received the email. */
 export async function agencyForRecipient(recipient: string): Promise<string | null> {
-  const alias = aliasOf(recipient, mailDomain());
+  const alias = aliasOf(recipient, inboundMailDomains());
   if (!alias) return null;
   const [row] = await db.select({ agencyId: schema.agencySettings.agencyId }).from(schema.agencySettings).where(eq(schema.agencySettings.inboundEmailAlias, alias));
   return row?.agencyId ?? null;

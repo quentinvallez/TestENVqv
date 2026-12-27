@@ -82,9 +82,10 @@ export function parseMailgunForm(fields: Record<string, string>): InboundEmail {
   };
 }
 
-/** The alias part of an address on our mail domain: "peeters-k3f9@mail.x.be" → "peeters-k3f9". */
-export function aliasOf(recipient: string, domain: string | null): string | null {
+/** The alias part of an address on one of our mail domains: "peeters-k3f9@mail.x.be" → "peeters-k3f9". */
+export function aliasOf(recipient: string, domain: string | readonly string[] | null): string | null {
   const [local, host] = recipient.toLowerCase().split("@");
-  if (!local || !host || (domain && host !== domain.toLowerCase())) return null;
+  const domains = (typeof domain === "string" ? [domain] : (domain ?? [])).map((d) => d.toLowerCase());
+  if (!local || !host || (domains.length > 0 && !domains.includes(host))) return null;
   return local.split("+")[0]!;
 }

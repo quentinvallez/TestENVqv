@@ -75,6 +75,9 @@ describe("inbound email", () => {
     expect(email.references).toEqual(["<m0@mail.example.be>", "<m1@mail.example.be>"]);
     expect(aliasOf(email.recipient, "mail.example.be")).toBe("peeters-k3f9");
     expect(aliasOf("x@other.be", "mail.example.be")).toBeNull();
+    // After a domain move, addresses on the old domain still find their agency.
+    expect(aliasOf("peeters-k3f9@mail.old.be", ["mail.example.be", "mail.old.be"])).toBe("peeters-k3f9");
+    expect(aliasOf("peeters-k3f9@other.be", ["mail.example.be", "mail.old.be"])).toBeNull();
     expect(parseAddress("plain@example.be")).toEqual({ name: null, email: "plain@example.be" });
   });
 
