@@ -1,8 +1,10 @@
 import { db, schema } from "@viewing/db";
 import { runTool, tools, type ToolContext } from "@viewing/core";
 import { agencyOfUser, mayCreateLogin } from "@viewing/core/public";
-import { APIError } from "better-auth/api";
-import { betterAuth } from "better-auth";
+import { APIError, createAuthEndpoint } from "better-auth/api";
+import { betterAuth, type BetterAuthPlugin } from "better-auth";
+import { setSessionCookie } from "better-auth/cookies";
+import { z } from "zod";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { organization } from "better-auth/plugins";
@@ -25,6 +27,25 @@ const configuredOrigins = [process.env.APP_URL, process.env.BETTER_AUTH_URL, ...
     }
   });
 const trustedOrigins = [...new Set([...vercelOrigins, ...configuredOrigins])];
+
+/**
+ * Starts a session for a login whose identity the server already checked ("Sign in with Microsoft":
+ * the account's verified address, see `signInWithMicrosoft`). Server-only: it has no URL, so it can only
+ * be called as `auth.api.signInCheckedUser` from our own route handler.
+ */
+const checkedSignIn = {
+  id: "unbird-checked-sign-in",
+  endpoints: {
+    signInCheckedUser: createAuthEndpoint.serverOnly({ method: "POST", body: z.object({ userId: z.string().min(1) }) }, async (ctx) => {
+      const user = await ctx.context.internalAdapter.findUserById(ctx.body.userId);
+      if (!user) throw new APIError("NOT_FOUND", { message: "Login not found" });
+      const session = await ctx.context.internalAdapter.createSession(user.id);
+      if (!session) throw new APIError("INTERNAL_SERVER_ERROR", { message: "Could not start the session" });
+      await setSessionCookie(ctx, { session, user });
+      return ctx.json({ ok: true });
+    }),
+  },
+} satisfies BetterAuthPlugin;
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", schema }),
@@ -98,6 +119,8 @@ export const auth = betterAuth({
         },
       },
     }),
+    checkedSignIn,
+    // Last, so cookies set by the endpoints above reach the browser from route handlers.
     nextCookies(),
   ],
 });

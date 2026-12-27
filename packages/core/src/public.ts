@@ -289,6 +289,37 @@ export async function agencyOfUser(userId: string) {
   return row?.agencyId ?? null;
 }
 
+/**
+ * "Sign in with Microsoft" (login page): finds the login of the Microsoft account that signed in, by its verified
+ * address (`signInAddresses`), never creating one: logins still only come from an invitation or an approved
+ * workspace request. With `connect`, the account also becomes the agent's Outlook calendar and mailbox
+ * (`connectOutlookAtSignIn`). The caller then starts the session for `userId`.
+ */
+export async function signInWithMicrosoft(input: { code: string; redirectUri: string; connect: boolean }) {
+  const { exchangeCode, microsoftSignInAddresses } = await import("./integrations/oauth");
+  const { credentials, capabilities } = await exchangeCode("microsoft", input.code, input.redirectUri);
+  const addresses = await microsoftSignInAddresses(credentials.accessToken);
+  if (addresses.length === 0) return { status: "no_login" as const, email: null };
+  const [user] = await db
+    .select({ id: schema.user.id })
+    .from(schema.user)
+    .where(inArray(sql`lower(${schema.user.email})`, addresses))
+    .limit(1);
+  if (!user) return { status: "no_login" as const, email: addresses[0]! };
+  const agencyId = await agencyOfUser(user.id);
+  let outlook: { agentId: string | null; result: "connected" | "refreshed" | "skipped" } = { agentId: null, result: "skipped" };
+  if (agencyId && input.connect) {
+    const { connectOutlookAtSignIn } = await import("./tools/channels");
+    const ctx: ToolContext = { db, agencyId, actor: { type: "user", id: user.id } };
+    outlook = await connectOutlookAtSignIn(ctx, { userId: user.id, accountEmail: addresses[0]!, credentials, capabilities }).catch((error) => {
+      // Signing in still works; the agent can connect Outlook from their page.
+      console.error("Connecting Outlook at sign-in failed", error);
+      return { agentId: null, result: "skipped" as const };
+    });
+  }
+  return { status: "ok" as const, userId: user.id, outlook };
+}
+
 /** What the privacy notice page of an agency shows: who is responsible, how to reach them, how long data is kept. */
 export async function privacyNoticeFacts(agencyId: string) {
   const agency = await publicAgency(agencyId);
