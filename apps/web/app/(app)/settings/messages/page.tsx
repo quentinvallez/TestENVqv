@@ -83,7 +83,7 @@ export default async function ClientMessagesPage({ searchParams }: { searchParam
                   own={data.own[selected]}
                   defaults={data.defaults[selected]}
                   tails={Object.fromEntries(
-                    langs.map((l) => [l, messageTail(selected, l, { address: "Kerkstraat 12, 9000 Gent", agentName: user.name || agency.name, agencyName: agency.name, link: "https://unbird.io/…" })]),
+                    langs.map((l) => [l, messageTail(selected, l, { address: "Kerkstraat 12, 9000 Gent", agentName: user.name || agency.name, agencyName: agency.name, link: "https://app.unbird.be/…" })]),
                   ) as Record<Lang, string>}
                   agencyLang={data.language}
                   agent={user.name || agency.name}

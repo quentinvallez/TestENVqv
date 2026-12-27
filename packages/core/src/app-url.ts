@@ -11,7 +11,7 @@ export function appOrigin(): string {
 }
 
 /**
- * Where short links in client messages live: SHORT_LINK_URL (the brand domain, e.g. https://unbird.io,
+ * Where short links in client messages live: SHORT_LINK_URL (another domain, e.g. https://app.unbird.be,
  * once it points at this app), else the app's own address.
  */
 export function shortLinkOrigin(): string {
