@@ -8,14 +8,27 @@ import { nextCookies } from "better-auth/next-js";
 import { organization } from "better-auth/plugins";
 
 // Vercel exposes the deployment, branch and production hostnames; trusting them
-// lets login work on every preview URL without extra configuration.
+// lets login work on every preview URL without extra configuration. APP_URL (e.g.
+// https://app.unbird.be) and TRUSTED_ORIGINS (comma-separated, e.g. the old
+// https://testenvqv.vercel.app) keep login working on every address the app answers on.
 const vercelOrigins = [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL, process.env.VERCEL_PROJECT_PRODUCTION_URL]
   .filter(Boolean)
   .map((host) => `https://${host}`);
+const configuredOrigins = [process.env.APP_URL, process.env.BETTER_AUTH_URL, ...(process.env.TRUSTED_ORIGINS ?? "").split(",")]
+  .map((url) => url?.trim())
+  .filter((url): url is string => Boolean(url))
+  .flatMap((url) => {
+    try {
+      return [new URL(url).origin];
+    } catch {
+      return [];
+    }
+  });
+const trustedOrigins = [...new Set([...vercelOrigins, ...configuredOrigins])];
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", schema }),
-  trustedOrigins: vercelOrigins,
+  trustedOrigins,
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 8,

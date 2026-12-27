@@ -1,6 +1,6 @@
 import { cn } from "@/lib/cn";
 
-/** The Unbird bird mark, as on unbird.io: drawn in the text colour, its eye in the page colour. */
+/** The Unbird bird mark, as on unbird.be: drawn in the text colour, its eye in the page colour. */
 export function UnbirdMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 410 290" role="img" aria-label="Unbird" className={cn("h-5 w-auto shrink-0", className)} fill="currentColor">
