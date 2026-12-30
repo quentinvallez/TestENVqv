@@ -37,6 +37,9 @@ const blanks = {
   fr: { name: "nom de la société", address: "adresse", number: "numéro d'entreprise", city: "ville" },
 };
 const blank = (lang: DpaLang, value: string, key: keyof (typeof blanks)["en"]) => value || `[${blanks[lang][key]}]`;
+/** No company number yet (company still to be registered): the DPA says so instead of leaving a blank. */
+const notAssigned = { en: "not yet assigned", nl: "nog niet toegekend", fr: "pas encore attribué" };
+const number = (lang: DpaLang, value: string) => value || notAssigned[lang];
 
 export const dpaText: Record<DpaLang, DpaText> = {
   en: {
@@ -44,7 +47,7 @@ export const dpaText: Record<DpaLang, DpaText> = {
     version: (v) => `Version ${v}`,
     languages: "Language",
     parties: (p) =>
-      `Between the real estate agency that accepts this agreement when it creates its Unbird workspace, the controller ("the Agency"), and ${blank("en", p.name, "name")}, ${blank("en", p.address, "address")}, company number ${blank("en", p.companyNumber, "number")}, which provides Unbird, the processor ("the Provider").`,
+      `Between the real estate agency that accepts this agreement when it creates its Unbird workspace, the controller ("the Agency"), and ${blank("en", p.name, "name")}, ${blank("en", p.address, "address")}, company number ${number("en", p.companyNumber)}, which provides Unbird, the processor ("the Provider").`,
     clauses: [
       [
         "Subject",
@@ -184,7 +187,7 @@ export const dpaText: Record<DpaLang, DpaText> = {
     version: (v) => `Versie ${v}`,
     languages: "Taal",
     parties: (p) =>
-      `Tussen het vastgoedkantoor dat deze overeenkomst aanvaardt wanneer het zijn Unbird-werkruimte aanmaakt, de verwerkingsverantwoordelijke ("het Kantoor"), en ${blank("nl", p.name, "name")}, ${blank("nl", p.address, "address")}, ondernemingsnummer ${blank("nl", p.companyNumber, "number")}, dat Unbird levert, de verwerker ("de Leverancier").`,
+      `Tussen het vastgoedkantoor dat deze overeenkomst aanvaardt wanneer het zijn Unbird-werkruimte aanmaakt, de verwerkingsverantwoordelijke ("het Kantoor"), en ${blank("nl", p.name, "name")}, ${blank("nl", p.address, "address")}, ondernemingsnummer ${number("nl", p.companyNumber)}, dat Unbird levert, de verwerker ("de Leverancier").`,
     clauses: [
       [
         "Voorwerp",
@@ -324,7 +327,7 @@ export const dpaText: Record<DpaLang, DpaText> = {
     version: (v) => `Version ${v}`,
     languages: "Langue",
     parties: (p) =>
-      `Entre l'agence immobilière qui accepte ce contrat lorsqu'elle crée son espace Unbird, le responsable du traitement (« l'Agence »), et ${blank("fr", p.name, "name")}, ${blank("fr", p.address, "address")}, numéro d'entreprise ${blank("fr", p.companyNumber, "number")}, qui fournit Unbird, le sous-traitant (« le Prestataire »).`,
+      `Entre l'agence immobilière qui accepte ce contrat lorsqu'elle crée son espace Unbird, le responsable du traitement (« l'Agence »), et ${blank("fr", p.name, "name")}, ${blank("fr", p.address, "address")}, numéro d'entreprise ${number("fr", p.companyNumber)}, qui fournit Unbird, le sous-traitant (« le Prestataire »).`,
     clauses: [
       [
         "Objet",
