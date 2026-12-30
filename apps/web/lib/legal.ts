@@ -4,11 +4,11 @@
  * join page asks for no acceptance (an agreement with blanks can't be accepted).
  */
 export const provider = {
-  name: "",
-  address: "",
+  name: "Unbird nv in oprichting",
+  address: "Henri Joseph Reystraat 11, 9050 Gent",
   companyNumber: "",
   /** The city whose courts have jurisdiction (DPA clause 12). */
-  courts: "",
+  courts: "Gent",
 };
 
 /** Change the version whenever the DPA text changes: acceptances are stored with it. */
